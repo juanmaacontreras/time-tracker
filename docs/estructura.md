@@ -34,7 +34,7 @@ app/src/main/java/com/bitacora/timer/
 web/index.html      — versión web, espejo funcional 1:1 de Store/ProfileStore/Sync. Un solo archivo, sin build step.
 web/manifest.json   — PWA: la vuelve instalable (ventana propia, ícono). Rutas relativas: el sitio cuelga de /time-tracker/.
 web/sw.js           — service worker: cache offline + detección de versión nueva. VERSION la inyecta el CI.
-web/icons/          — íconos PNG 192/512, generados replicando ic_launcher (reloj blanco sobre #2F4B8F).
+web/icons/          — íconos PNG 192/512, los mismos de la app; los escribe `estilo sync` (~/projects/estilo).
 supabase/
   functions/push-on-change/index.ts — Edge Function (Deno) que manda el push FCM al cambiar un bucket.
   trigger.sql       — trigger de Postgres + pg_net que llama a esa función. Se corre a mano en el SQL Editor.

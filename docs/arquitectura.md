@@ -48,7 +48,10 @@ distintos, casi todas las funciones públicas de `Store`/`ProfileStore` están
 anotadas `@Synchronized` (reentrante, así que llamadas anidadas entre funciones
 sincronizadas no generan deadlock).
 
-**Sistema de diseño (app y web, mismos tokens).** Paleta **Nord**, elegida por el
+**Sistema de diseño (app y web, mismos tokens).** Es el de todas sus apps y vive en
+`~/projects/estilo` (reglas en su `docs/look.md`): `estilo sync bitacora` escribe los colores
+(`web/index.html`, `colors.xml`), los íconos (Lucide, de línea) y el ícono de la app, grafito con
+el reloj en azul claro (elegido el 2026-12-24); esas partes no se editan acá. Paleta **Nord**, elegida por el
 usuario: claro = "Snow Storm" (`#ECEFF4` fondo, `#2E3440` texto), oscuro = "Polar
 Night" (`#2E3440` fondo, `#3B4252` tarjetas); acento = Frost, pausado / borrar =
 Aurora. Superficies **sin bordes** (la jerarquía la dan los tonos `paper < card` y
@@ -67,7 +70,7 @@ Nord profundos para que un ícono blanco se lea encima.
 paletas (azul y grafito = Frost; verde, violeta y arcilla = Aurora). Los colores que se
 mezclan en tiempo de ejecución (fondos tenues) salen de `blend()` en `Ui.kt`; en la web,
 de `color-mix()`. Los **widgets y la notificación NO
-seleccionan el tema del perfil** — quedan con el acento base (indigo #2F4B8F).
+seleccionan el tema del perfil** — quedan con el acento base (indigo #5E81AC).
 Decisión explícita: tematizar RemoteViews por perfil era mucho más trabajo para un
 beneficio menor; si se pide más adelante, hay que revisar `TimerWidget.kt` /
 `ResumenWidget.kt` / `Notifs.kt`. Como RemoteViews no puede mezclar colores, los

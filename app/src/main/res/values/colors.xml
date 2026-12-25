@@ -29,5 +29,5 @@
     <color name="onAccent">#FFFFFFFF</color>
     <color name="white">#FFFFFFFF</color>
     <!-- Fondo fijo del ícono adaptativo (no cambia con el tema del sistema). -->
-    <color name="ic_bg">#FF2F4B8F</color>
+    <color name="ic_bg">#FF3B4252</color>
 </resources>

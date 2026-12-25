@@ -92,7 +92,7 @@ object Store {
     // (dato viejo/corrupto, o categoría borrada) — nunca debería pasar en uso normal,
     // pero evita nulls en cascada por toda la UI.
     private fun fallbackCategory(): JSONObject =
-        JSONObject().put("id", "").put("name", "General").put("icon", "").put("color", "#2F4B8F")
+        JSONObject().put("id", "").put("name", "General").put("icon", "").put("color", "#5E81AC")
 
     // Detecta un string con forma de id (UUID random o el hash estable de abajo). Sirve
     // para blindar la migración: si "type" YA es un id (por ejemplo porque la migración

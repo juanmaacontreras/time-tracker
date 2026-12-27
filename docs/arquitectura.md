@@ -51,10 +51,8 @@ sincronizadas no generan deadlock).
 **Sistema de diseño (app y web, mismos tokens).** Es el de todas sus apps y vive en
 `~/projects/estilo` (reglas en su `docs/look.md`): `estilo sync bitacora` escribe los colores
 (`web/index.html`, `colors.xml`), los íconos (Lucide, de línea) y el ícono de la app, grafito con
-el reloj en azul claro (elegido el 2026-12-24); esas partes no se editan acá. Paleta **Nord**, elegida por el
-usuario: claro = "Snow Storm" (`#ECEFF4` fondo, `#2E3440` texto), oscuro = "Polar
-Night" (`#2E3440` fondo, `#3B4252` tarjetas); acento = Frost, pausado / borrar =
-Aurora. Superficies **sin bordes** (la jerarquía la dan los tonos `paper < card` y
+el reloj en el acento; esas partes no se editan acá. La gama la elige el usuario ahí
+(`estilo use`): hoy, Carbón. Superficies **sin bordes** (la jerarquía la dan los tonos `paper < card` y
 `surface2` para pistas y campos), esquinas amplias (16–24), números con **dígitos
 tabulares** (`fontFeatureSettings = "tnum"` / `font-variant-numeric`), nunca
 monoespaciada. Elementos firma: la tarjeta de lo que corre con el lenguaje de la
@@ -62,15 +60,15 @@ notificación (swatch lleno con el ícono de la categoría, cronómetro grande, 
 principal lleno + "Parar" tonal, fondo teñido con el color de la actividad) y el
 *swatch de identidad* (ícono de la categoría sobre el color de la actividad) en cada
 fila. "Borrar" siempre en rojo (`danger`), nunca en el acento. Los colores que se
-ofrecen para actividades/categorías (`Store.COLORS` / `COLORS` en la web) son tonos
-Nord profundos para que un ícono blanco se lea encima.
+ofrecen para actividades/categorías (`Store.COLORS` / `COLORS` en la web) son datos, no
+siguen la gama: tonos profundos para que un ícono blanco se lea encima.
 
 **Temas = solo 2 colores por paleta.** `Themes.kt` intercepta únicamente
 `@color/indigo` (acento) y `@color/live` (corriendo); los neutros son iguales en las 5
-paletas (azul y grafito = Frost; verde, violeta y arcilla = Aurora). Los colores que se
+paletas (azul es el acento de `estilo` y grafito su tinta: en Carbón, dos grises). Los colores que se
 mezclan en tiempo de ejecución (fondos tenues) salen de `blend()` en `Ui.kt`; en la web,
 de `color-mix()`. Los **widgets y la notificación NO
-seleccionan el tema del perfil** — quedan con el acento base (indigo #5E81AC).
+seleccionan el tema del perfil** — quedan con el acento base (`indigo`).
 Decisión explícita: tematizar RemoteViews por perfil era mucho más trabajo para un
 beneficio menor; si se pide más adelante, hay que revisar `TimerWidget.kt` /
 `ResumenWidget.kt` / `Notifs.kt`. Como RemoteViews no puede mezclar colores, los

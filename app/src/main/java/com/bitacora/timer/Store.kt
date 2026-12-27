@@ -12,8 +12,8 @@ object Store {
     private const val APP_PREFS = "bitacora_app"
     private const val CURRENT_KEY = "currentProfile"
 
-    // Colores para actividades y categorías: Nord (Frost / Aurora) en tonos lo bastante
-    // profundos para que un ícono blanco se lea encima. 14 tonos distinguibles entre sí.
+    // Colores para actividades y categorías: son datos (quedan guardados en cada una), no
+    // siguen la gama de las apps. Tonos lo bastante profundos para que un ícono blanco se lea encima. 14 tonos distinguibles entre sí.
     // Mismo set y orden que COLORS en web/index.html. Las actividades existentes
     // conservan el color que ya tenían guardado.
     val COLORS = arrayOf(
@@ -92,7 +92,7 @@ object Store {
     // (dato viejo/corrupto, o categoría borrada) — nunca debería pasar en uso normal,
     // pero evita nulls en cascada por toda la UI.
     private fun fallbackCategory(): JSONObject =
-        JSONObject().put("id", "").put("name", "General").put("icon", "").put("color", "#5E81AC")
+        JSONObject().put("id", "").put("name", "General").put("icon", "").put("color", COLORS[0])
 
     // Detecta un string con forma de id (UUID random o el hash estable de abajo). Sirve
     // para blindar la migración: si "type" YA es un id (por ejemplo porque la migración

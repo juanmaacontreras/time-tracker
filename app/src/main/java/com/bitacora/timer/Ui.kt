@@ -28,7 +28,7 @@ internal fun blend(fg: Int, bg: Int, ratio: Float): Int {
 }
 
 internal fun parseColor(hex: String?): Int =
-    try { Color.parseColor(hex ?: "#5E81AC") } catch (e: IllegalArgumentException) { Color.parseColor("#5E81AC") }
+    try { Color.parseColor(hex ?: Store.COLORS[0]) } catch (e: IllegalArgumentException) { Color.parseColor(Store.COLORS[0]) }
 
 internal fun MainActivity.rounded(color: Int, radiusDp: Int, strokeDp: Int = 0, strokeColor: Int = 0): GradientDrawable {
     val d = GradientDrawable()

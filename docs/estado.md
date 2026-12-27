@@ -10,7 +10,7 @@ Confirmado funcionando en dispositivo real:
 - ✅ Perfiles multi-usuario sincronizados (app + web), con borrado que exige escribir
   "borrar".
 - ✅ 5 temas de color por perfil (app + web).
-- ⏳ Rediseño visual con paleta Nord (app, widgets, notificación y web): verificado
+- ⏳ Rediseño visual (app, widgets, notificación y web): verificado
   con capturas (Robolectric + Chromium) en claro y oscuro, **sin confirmar todavía en
   dispositivo real**.
 - ✅ Resumen con navegación de períodos pasados (◀ ▶) y gráfico semanal apilado por
@@ -78,8 +78,8 @@ Confirmado funcionando en dispositivo real:
   n).createContentView()` / `createBigContentView()`.
 - **El anillo de "corriendo" de la notificación no se veía nunca**: medía lo mismo que el
   swatch, que se dibujaba encima y lo tapaba. Ahora el marco es de 48dp con el swatch de 40.
-- **Sobre el acento lleno va `onAccent`, nunca blanco fijo**: en oscuro el acento es celeste
-  claro (#81A1C1) y el blanco encima no se leía.
+- **Sobre el acento lleno va `onAccent`, nunca blanco fijo**: en oscuro el acento es
+  claro y el blanco encima no se leía.
 - **En RemoteViews no hay `android:tint` (lint lo rechaza) ni mezcla de colores**: los íconos
   se tiñen con `setColorFilter` desde el código. Un fondo de color variable se arma con una forma
   blanca en un ImageView + `setColorFilter` (así es la tarjeta del widget), y `setImageAlpha`

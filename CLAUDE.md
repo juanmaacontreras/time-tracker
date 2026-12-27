@@ -3,7 +3,7 @@
 Cronómetro de estudio/lectura. Android nativo (Kotlin, Views programáticas, sin
 Compose) + una versión web espejo (`web/index.html`, un solo archivo). Sincronizan
 contra el mismo backend Supabase. Multi-perfil (varias personas, mismo dispositivo o
-distintos), paleta Nord con 5 acentos por perfil, categorías con ícono propio, widgets de home screen,
+distintos), 5 acentos por perfil, categorías con ícono propio, widgets de home screen,
 notificación persistente, push silencioso entre dispositivos (FCM) y
 auto-actualización desde GitHub Releases.
 

@@ -53,8 +53,8 @@ object Notifs {
         val elapsed = Store.runningElapsedMs(ctx)
         val base = SystemClock.elapsedRealtime() - elapsed
         val stateColor = ContextCompat.getColor(ctx, if (paused) R.color.pausedColor else R.color.live)
-        // Sobre el acento lleno va onAccent, no blanco fijo: en oscuro el acento es un
-        // celeste claro y el blanco encima casi no se leía.
+        // Sobre el acento lleno va onAccent, no blanco fijo: en oscuro el acento es claro y
+        // el blanco encima casi no se leía.
         val onAccent = ContextCompat.getColor(ctx, R.color.onAccent)
         val inkSoft = ContextCompat.getColor(ctx, R.color.inkSoft)
         val actColor = RemoteUi.colorOf(a)

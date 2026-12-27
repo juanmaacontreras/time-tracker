@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta Nord (claro = "Snow Storm"; oscuro, en values-night = "Polar Night").
+    <!-- Los colores de todas sus apps: los escribe `estilo` (~/projects/estilo).
          Superficies sin bordes: la jerarquía la dan los tonos (paper < card) y surface2
          para pistas y campos. Mismos nombres y valores que las variables CSS de
-         web/index.html. Acento = Frost; pausado / borrar = Aurora. -->
-    <color name="paper">#FFECEFF4</color>
-    <color name="card">#FFFAFBFC</color>
-    <color name="surface2">#FFE5E9F0</color>
+         web/index.html. -->
+    <color name="paper">#FFF0F1F3</color>
+    <color name="card">#FFF9FAFC</color>
+    <color name="surface2">#FFE6E7E9</color>
     <!-- Opción activa de un control segmentado ("levantada" sobre surface2). -->
-    <color name="raised">#FFFAFBFC</color>
-    <color name="ink">#FF2E3440</color>
-    <color name="inkSoft">#FF4C566A</color>
-    <color name="muted">#FF7A869B</color>
-    <color name="line">#FFD8DEE9</color>
-    <color name="grid">#FFE5E9F0</color>
-    <color name="indigo">#FF5E81AC</color>
-    <!-- Subió respecto del período anterior (Aurora verde). Bajar no tiene color propio: es muted. -->
+    <color name="raised">#FFF9FAFC</color>
+    <color name="ink">#FF19191B</color>
+    <color name="inkSoft">#FF3E3E40</color>
+    <color name="muted">#FF7C7D7F</color>
+    <color name="line">#FFDADBDD</color>
+    <color name="grid">#FFE6E7E9</color>
+    <color name="indigo">#FF4C4D4F</color>
+    <!-- Subió respecto del período anterior (verde). Bajar no tiene color propio: es muted. -->
     <color name="up">#FF5F8A4E</color>
-    <!-- Frost más intenso que el acento, para que "corriendo" se distinga de un vistazo. -->
+    <!-- Celeste, que no es el acento, para que "corriendo" se distinga de un vistazo. -->
     <color name="live">#FF3F86B0</color>
     <color name="pausedColor">#FFC2784F</color>
     <!-- Fondos tenues de "corriendo" / "pausado" para los widgets (RemoteViews no puede
@@ -29,5 +29,5 @@
     <color name="onAccent">#FFFFFFFF</color>
     <color name="white">#FFFFFFFF</color>
     <!-- Fondo fijo del ícono adaptativo (no cambia con el tema del sistema). -->
-    <color name="ic_bg">#FF3B4252</color>
+    <color name="ic_bg">#FF27272A</color>
 </resources>

@@ -48,7 +48,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var profName: TextView
     private lateinit var todaySub: TextView
     internal var pickerDialog: AlertDialog? = null
-    private var updateChecked = false
 
     internal var tab = "timer"
     internal var statsPeriod = "day"
@@ -179,7 +178,7 @@ class MainActivity : AppCompatActivity() {
         // Live se resuscribe a los buckets del perfil nuevo.
         Live.start(listOf(Config.INDEX_KEY, Config.bucketKey(Store.currentProfileId(this)))) { doSync() }
         registerPushToken()
-        if (!updateChecked) { updateChecked = true; checkForUpdates() }
+        UpdateCard.check(this, UpdateCard.Look.SYSTEM)
     }
 
     // Registra el token de push junto con el perfil activo. Se llama desde beginSession,
@@ -199,19 +198,6 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             // Dispositivo sin Google Play Services: la app sigue funcionando igual,
             // solo que se entera de los cambios por el SyncWorker y no al instante.
-        }
-    }
-
-    // Al abrir la app: si hay una versión nueva en GitHub, ofrece actualizar.
-    private fun checkForUpdates() {
-        Updater.check(this, { r -> runOnUiThread(r) }) { version, apkUrl ->
-            showStyled(
-                AlertDialog.Builder(this, R.style.AppDialog)
-                    .setTitle("Actualización disponible")
-                    .setMessage("Hay una versión nueva de Bitácora. ¿Actualizar ahora?")
-                    .setPositiveButton("Actualizar") { _, _ -> Updater.downloadAndInstall(this, apkUrl) }
-                    .setNegativeButton("Ahora no", null)
-            )
         }
     }
 

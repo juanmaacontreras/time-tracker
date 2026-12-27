@@ -26,7 +26,7 @@
   igual de expuesta): una app sin login que habla directo contra el backend siempre
   tiene la credencial del lado del cliente. La salida que preserva la auto-actualización
   sería repo de código privado + un repo público aparte solo con los APK de los
-  releases, y `Updater.LATEST_URL` apuntando a ese segundo. Decisión pendiente del
+  releases, y `UpdateCard.REPO` (sale de `apps.toml`, en estilo) apuntando a ese segundo. Decisión pendiente del
   usuario, informada y consciente.
 - Nada de esto tiene tests automatizados en el repo. La verificación es compilar +
   lint (ver arriba) y ejecutar la lógica de `web/` a mano en Node o Chromium.

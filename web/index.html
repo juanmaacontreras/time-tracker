@@ -346,6 +346,18 @@ body[data-tab="resumen"] #timerView { display:none; }
   align-items:center; justify-content:center; padding:18px; z-index:50; animation:fade .15s ease-out; }
 .dialog { background:var(--card); border-radius:26px; box-shadow:var(--shadowUp);
   padding:22px; width:100%; max-width:420px; max-height:90vh; overflow:auto; animation:pop .18s ease-out; }
+/* El cartel de versión nueva, igual en todas las apps: medidas de UpdateCard (~/projects/estilo). */
+.update { position:fixed; left:0; right:0; margin:0 auto; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:45;
+  width:min(420px, calc(100% - 28px)); height:64px; padding:0 9px 0 16px; border-radius:24px; display:flex;
+  align-items:center; gap:12px; background:var(--raised); color:var(--ink); box-shadow:var(--shadowUp); animation:pop .2s ease-out; }
+.update > svg { width:22px; height:22px; flex:none; }
+.update span { flex:1; min-width:0; }
+.update b { display:block; font-size:15px; line-height:1.25; }
+.update small { font-size:13px; color:var(--muted); }
+.update button { border:0; background:none; color:var(--muted); font:inherit; cursor:pointer; flex:none; }
+.update .x { width:44px; height:48px; margin:0 -12px 0 -8px; display:grid; place-items:center; }
+.update .x svg { width:18px; height:18px; }
+.update .go { height:46px; padding:0 20px; border-radius:23px; background:var(--indigo); color:var(--onAccent); font-size:15px; font-weight:700; }
 @keyframes fade { from { opacity:0; } }
 @keyframes pop { from { opacity:0; transform:translateY(8px) scale(.98); } }
 @media (max-width:600px) {
@@ -2380,12 +2392,13 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   });
 
   const ofrecerActualizacion = (esperando) => {
-    confirmDialog(
-      "Hay una versión nueva",
-      "Ya está descargada. Actualizar recarga la app; no se pierde nada de lo que tengas registrado.",
-      "Actualizar", false,
-      () => esperando.postMessage("SKIP_WAITING")
-    );
+    // El mismo cartel de todas las apps (UpdateCard, en estilo). Ya está bajada: actualizar solo recarga.
+    document.querySelector(".update")?.remove();
+    const cartel = h("div", { class: "update", role: "status" }, icon("download"),
+      h("span", null, h("b", null, "Versión nueva"), h("small", null, "No se pierde nada")),
+      h("button", { class: "x", "aria-label": "Cerrar", onclick: () => cartel.remove() }, icon("x")),
+      h("button", { class: "go", onclick: () => esperando.postMessage("SKIP_WAITING") }, "Actualizar"));
+    document.body.append(cartel);
   };
 
   navigator.serviceWorker.register("sw.js").then((reg) => {

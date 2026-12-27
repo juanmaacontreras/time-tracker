@@ -5,8 +5,8 @@
     <color name="card">#FF27272A</color>
     <color name="surface2">#FF2F3133</color>
     <color name="raised">#FF3E3E40</color>
-    <color name="ink">#FFF0F1F3</color>
-    <color name="inkSoft">#FFDADBDD</color>
+    <color name="ink">#FFCDCED0</color>
+    <color name="inkSoft">#FFC4C5C7</color>
     <color name="muted">#FF9D9EA0</color>
     <color name="line">#FF2F3133</color>
     <color name="grid">#FF2F3133</color>

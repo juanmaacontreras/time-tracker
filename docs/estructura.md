@@ -29,7 +29,7 @@ app/src/main/java/com/bitacora/timer/
   Live.kt           — Supabase Realtime (OkHttp WebSocket) entre onResume y onPause: con la app
                       en pantalla los cambios llegan en <1 s sin esperar el push. Espejo de `Live` en la web.
   CategoryIcons.kt  — set curado de 10 íconos de categoría (claves compartidas con la web).
-  Updater.kt        — chequea GitHub Releases al abrir la app, ofrece descargar+instalar.
+  UpdateCard.java   — el cartel de versión nueva, el mismo de todas las apps: lo escribe estilo, no se edita acá.
   Config.kt         — credenciales Supabase + helpers de bucket key por perfil.
 web/index.html      — versión web, espejo funcional 1:1 de Store/ProfileStore/Sync. Un solo archivo, sin build step.
 web/manifest.json   — PWA: la vuelve instalable (ventana propia, ícono). Rutas relativas: el sitio cuelga de /time-tracker/.

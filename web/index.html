@@ -10,7 +10,7 @@
 <!-- Color de la barra de título de la ventana instalada (Chrome/Edge la pintan con
      esto). Arranca en el tono oscuro y se corrige por JS según el tema real ni bien
      carga la página — ver applyTitlebarColor más abajo. -->
-<meta name="theme-color" id="themeColorMeta" content="#2E3440" />
+<meta name="theme-color" id="themeColorMeta" content="#19191B" />
 <!-- Sin fondo (canal alfa real): para la barra de título, la pestaña y la barra de
      tareas, donde un cuadrado sólido se ve como un bloque de color pegado al texto.
      El ícono CON fondo (manifest.json) se sigue usando para el ícono de la app
@@ -26,36 +26,35 @@
    ========================================================================== */
 
 /* ===== Sistema de diseño =====================================================
-   Paleta Nord: claro = "Snow Storm", oscuro = "Polar Night"; acento = Frost,
-   pausado / borrar = Aurora (mismos nombres y valores que la app: colors.xml /
-   values-night). El bloque es el mismo en todas las apps de Juanma: lo escribe
-   `estilo sync` (~/projects/estilo), no se edita acá.
+   Mismos nombres y valores que la app (colors.xml / values-night). El bloque es el
+   mismo en todas las apps de Juanma: lo escribe `estilo sync` (~/projects/estilo), no
+   se edita acá.
    Superficies sin bordes: la jerarquía la dan el tono (paper < card < surface2) y una
    sombra mínima en claro. El acento (--indigo) y "corriendo" (--live) los cambia el
    tema del perfil; --accentSoft / --liveSoft son sus versiones tenues para fondos.
    estilo:tokens */
 :root {
-  --paper:#ECEFF4; --card:#FAFBFC; --surface2:#E5E9F0; --raised:#FAFBFC; --ink:#2E3440;
-  --inkSoft:#4C566A; --muted:#7A869B; --line:#D8DEE9; --indigo:#5E81AC; --live:#3F86B0;
+  --paper:#F0F1F3; --card:#F9FAFC; --surface2:#E6E7E9; --raised:#F9FAFC; --ink:#19191B;
+  --inkSoft:#3E3E40; --muted:#7C7D7F; --line:#DADBDD; --indigo:#4C4D4F; --live:#3F86B0;
   --paused:#C2784F; --danger:#BF616A; --up:#5F8A4E; --orange:#B4694F; --purple:#8A6585;
-  --onAccent:#FFFFFF; --shadow:0 1px 2px rgba(46,52,64,.05), 0 2px 8px rgba(46,52,64,.06);
-  --shadowUp:0 8px 30px rgba(46,52,64,.2); --scrim:rgba(46,52,64,.4);
+  --onAccent:#FFFFFF; --shadow:0 1px 2px rgba(25,25,27,.05), 0 2px 8px rgba(25,25,27,.06);
+  --shadowUp:0 8px 30px rgba(25,25,27,.2); --scrim:rgba(25,25,27,.4);
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper:#2E3440; --card:#3B4252; --surface2:#434C5E; --raised:#4C566A; --ink:#ECEFF4;
-    --inkSoft:#D8DEE9; --muted:#9AA4B6; --line:#434C5E; --indigo:#81A1C1; --live:#88C0D0;
+    --paper:#19191B; --card:#27272A; --surface2:#2F3133; --raised:#3E3E40; --ink:#F0F1F3;
+    --inkSoft:#DADBDD; --muted:#9D9EA0; --line:#2F3133; --indigo:#BDBEC0; --live:#88C0D0;
     --paused:#EBCB8B; --danger:#BF616A; --up:#A3BE8C; --orange:#D08770; --purple:#B48EAD;
-    --onAccent:#2E3440; --shadow:none; --shadowUp:0 8px 30px rgba(0,0,0,.35); --scrim:rgba(20,24,31,.6);
+    --onAccent:#19191B; --shadow:none; --shadowUp:0 8px 30px rgba(0,0,0,.35); --scrim:rgba(15,16,17,.6);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper:#2E3440; --card:#3B4252; --surface2:#434C5E; --raised:#4C566A; --ink:#ECEFF4;
-  --inkSoft:#D8DEE9; --muted:#9AA4B6; --line:#434C5E; --indigo:#81A1C1; --live:#88C0D0;
+  --paper:#19191B; --card:#27272A; --surface2:#2F3133; --raised:#3E3E40; --ink:#F0F1F3;
+  --inkSoft:#DADBDD; --muted:#9D9EA0; --line:#2F3133; --indigo:#BDBEC0; --live:#88C0D0;
   --paused:#EBCB8B; --danger:#BF616A; --up:#A3BE8C; --orange:#D08770; --purple:#B48EAD;
-  --onAccent:#2E3440; --shadow:none; --shadowUp:0 8px 30px rgba(0,0,0,.35); --scrim:rgba(20,24,31,.6);
+  --onAccent:#19191B; --shadow:none; --shadowUp:0 8px 30px rgba(0,0,0,.35); --scrim:rgba(15,16,17,.6);
   color-scheme:dark;
 }
 :root {
@@ -441,21 +440,21 @@ body[data-tab="resumen"] #timerView { display:none; }
 :root[data-palette="verde"]   { --indigo:#5F8A4E; --live:#6E9F5A; }
 :root[data-palette="violeta"] { --indigo:#8A6585; --live:#9C74A0; }
 :root[data-palette="arcilla"] { --indigo:#B4694F; --live:#C9784F; }
-:root[data-palette="grafito"] { --indigo:#4C566A; --live:#5E81AC; }
+:root[data-palette="grafito"] { --indigo:#3E3E40; --live:#3F86B0; }
 @media (prefers-color-scheme: dark) {
   :root[data-palette="verde"]   { --indigo:#A3BE8C; --live:#B4CF9C; }
   :root[data-palette="violeta"] { --indigo:#B48EAD; --live:#C6A4C0; }
   :root[data-palette="arcilla"] { --indigo:#D08770; --live:#E09A82; }
-  :root[data-palette="grafito"] { --indigo:#D8DEE9; --live:#88C0D0; }
+  :root[data-palette="grafito"] { --indigo:#DADBDD; --live:#88C0D0; }
 }
 :root[data-theme="light"][data-palette="verde"]   { --indigo:#5F8A4E; --live:#6E9F5A; }
 :root[data-theme="light"][data-palette="violeta"] { --indigo:#8A6585; --live:#9C74A0; }
 :root[data-theme="light"][data-palette="arcilla"] { --indigo:#B4694F; --live:#C9784F; }
-:root[data-theme="light"][data-palette="grafito"] { --indigo:#4C566A; --live:#5E81AC; }
+:root[data-theme="light"][data-palette="grafito"] { --indigo:#3E3E40; --live:#3F86B0; }
 :root[data-theme="dark"][data-palette="verde"]   { --indigo:#A3BE8C; --live:#B4CF9C; }
 :root[data-theme="dark"][data-palette="violeta"] { --indigo:#B48EAD; --live:#C6A4C0; }
 :root[data-theme="dark"][data-palette="arcilla"] { --indigo:#D08770; --live:#E09A82; }
-:root[data-theme="dark"][data-palette="grafito"] { --indigo:#D8DEE9; --live:#88C0D0; }
+:root[data-theme="dark"][data-palette="grafito"] { --indigo:#DADBDD; --live:#88C0D0; }
 </style>
 </head>
 <body>
@@ -513,11 +512,11 @@ const bucketKey = pid => (!pid || pid === "default") ? BASE : BASE + "::" + pid;
 /* 5 temas: cada uno cambia el acento (indigo) y el "corriendo" (live). Los neutros
    no cambian, igual que en la app. Aplicados por CSS vía data-palette. */
 const THEME_ORDER = ["azul", "verde", "violeta", "arcilla", "grafito"];
-const THEME_ACCENT = { azul:"#5E81AC", verde:"#5F8A4E", violeta:"#8A6585", arcilla:"#B4694F", grafito:"#4C566A" };
+const THEME_ACCENT = { azul:"#4C4D4F", verde:"#5F8A4E", violeta:"#8A6585", arcilla:"#B4694F", grafito:"#3E3E40" };
 
-/* 14 colores de actividad — mismos que Store.COLORS en la app. */
-const COLORS = ["#5E81AC","#BF616A","#6E9F5A","#D08770","#8A6585","#4C8A8A","#B48EAD",
-  "#C29B4A","#4C566A","#3E7A99","#A35D6A","#5F7F4A","#B4694F","#6F8FB4"];
+/* 14 colores de actividad — mismos que Store.COLORS en la app. Son datos: quedan guardados. */
+const COLORS = ["#5E81AC","#BF616A","#6E9F5A","#D08770","#8A6585","#4C8A8A","#B48EAD",  // estilo:keep
+  "#C29B4A","#4C566A","#3E7A99","#A35D6A","#5F7F4A","#B4694F","#6F8FB4"];  // estilo:keep
 
 // Las mismas claves que CategoryIcons.kt del lado Android (contrato compartido: el campo
 // "icon" de una categoría tiene que significar lo mismo en los dos lados).
@@ -704,7 +703,7 @@ const Store = {
   // o categoría borrada).
   categoryForActivity(act) {
     return this.categoryById(act && act.type) ||
-      { id: "", name: "General", icon: "", color: "#5E81AC" };
+      { id: "", name: "General", icon: "", color: COLORS[0] };
   },
   addCategory(name, icon, color) {
     const o = this.root();
@@ -1472,7 +1471,7 @@ function buildBanner() {
   }
   const a = Store.activityById(runId);
   const paused = Store.runningPaused();
-  const color = (a && a.color) || "#5E81AC";
+  const color = (a && a.color) || COLORS[0];
   const cat = a ? Store.categoryForActivity(a) : null;
   const hero = h("div", { class: "hero on" + (paused ? " paused" : ""), style: `--act:${color}` });
   hero.append(h("div", { class: "top" },
@@ -1495,7 +1494,7 @@ function buildRow(act, runId, todaySecs) {
   const expanded = expandedIds.has(act.id);
   const archived = !!act.archived;
   const cat = Store.categoryForActivity(act);
-  const color = act.color || "#5E81AC";
+  const color = act.color || COLORS[0];
 
   const cont = h("div", { class: "rowc" + (paused ? " paused" : running ? " running" : "") + (archived ? " arch" : "") });
   const row = h("div", { class: "row" });
@@ -1634,7 +1633,7 @@ function renderResumen() {
       const cl = h("div", { class: "card list" });
       for (const [c, sec] of entries) {
         const cat = catMap.get(c) || Store.categoryForActivity(null);
-        const color = cat.color || "#5E81AC";
+        const color = cat.color || COLORS[0];
         cl.append(statRow(swatchEl(color, cat.icon, cat.name), cat.name, color, sec, total,
           () => { statsCategory = c; renderResumen(); }));
       }
@@ -1647,7 +1646,7 @@ function renderResumen() {
     const list = h("div", { class: "card list" });
     for (const [a, sec] of perAct) {
       const cat = Store.categoryForActivity(a);
-      list.append(statRow(swatchEl(a.color || "#5E81AC", cat.icon, a.name), a.name, a.color || "#5E81AC", sec, total, null));
+      list.append(statRow(swatchEl(a.color || COLORS[0], cat.icon, a.name), a.name, a.color || COLORS[0], sec, total, null));
     }
     view.append(list);
   }
@@ -1665,7 +1664,7 @@ function renderResumen() {
     for (const a of idle) {
       const cat = Store.categoryForActivity(a);
       il.append(h("div", { class: "stat idle" }, h("div", { class: "top" },
-        swatchEl(a.color || "#5E81AC", cat.icon, a.name),
+        swatchEl(a.color || COLORS[0], cat.icon, a.name),
         h("div", { class: "snm" }, a.name),
         h("div", { class: "sago" }, lastSeen(last[a.id])))));
     }
@@ -1764,7 +1763,7 @@ function buildTimeline(sessions, acts) {
   for (const s of sessions) {
     const act = byId.get(s.actId);
     track.append(h("div", { class: "blk", title: `${act ? act.name : ""} · ${hhmm(s.start)} – ${hhmm(s.end)}`,
-      style: `left:${(s.start - a) / span * 100}%;width:${(s.end - s.start) / span * 100}%;background:${act && act.color || "#5E81AC"}` }));
+      style: `left:${(s.start - a) / span * 100}%;width:${(s.end - s.start) / span * 100}%;background:${act && act.color || COLORS[0]}` }));
   }
   const ticks = h("div", { class: "ticks" });
   for (let i = 0; i <= hours; i += step) {
@@ -1782,7 +1781,7 @@ function buildWeekChart(from, acts, elapsedDays, days, avg) {
   const colorOf = {};
   for (const a of acts) {
     const k = keyOf(a);
-    if (!(k in colorOf)) colorOf[k] = (byCat ? Store.categoryForActivity(a).color : a.color) || "#5E81AC";
+    if (!(k in colorOf)) colorOf[k] = (byCat ? Store.categoryForActivity(a).color : a.color) || COLORS[0];
   }
   const perDay = [], weekSum = {};
   for (let i = 0; i < 7; i++) {
@@ -1886,7 +1885,7 @@ function buildCategorySelector(cats) {
     const c = h("div", { class: "chip" + (value === statsCategory ? " active" : ""),
       onclick: () => { statsCategory = value; renderResumen(); } });
     if (cat) {
-      const color = cat.color || "#5E81AC";
+      const color = cat.color || COLORS[0];
       const ic = cat.icon ? categoryIconEl(cat.icon, color) : null;
       if (ic) { ic.setAttribute("class", "ico"); c.append(ic); }
       else c.append(h("div", { class: "cdot", style: "background:" + color }));
@@ -1956,9 +1955,9 @@ function openActivitySheet(existing) {
       const active = cat.id === selectedCatId;
       const chip = h("div", { class: "catchip" + (active ? " active" : ""),
         onclick: () => { selectedCatId = cat.id; rebuildCatRow(); } });
-      const iconEl = cat.icon ? categoryIconEl(cat.icon, active ? "var(--paper)" : (cat.color || "#5E81AC")) : null;
+      const iconEl = cat.icon ? categoryIconEl(cat.icon, active ? "var(--paper)" : (cat.color || COLORS[0])) : null;
       if (iconEl) { iconEl.setAttribute("class", "cicon"); chip.append(iconEl); }
-      else chip.append(h("div", { class: "cdot", style: "background:" + (cat.color || "#5E81AC") }));
+      else chip.append(h("div", { class: "cdot", style: "background:" + (cat.color || COLORS[0]) }));
       chip.append(document.createTextNode(cat.name));
       chip.addEventListener("contextmenu", (e) => { e.preventDefault(); openCategorySheet(cat, (id) => { selectedCatId = id; rebuildCatRow(); }); });
       attachLongPress(chip, () => openCategorySheet(cat, (id) => { selectedCatId = id; rebuildCatRow(); }));
@@ -2282,7 +2281,7 @@ function initTheme() {
 function applyTitlebarColor() {
   const cur = document.documentElement.getAttribute("data-theme");
   const isDark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  document.getElementById("themeColorMeta").setAttribute("content", isDark ? "#2E3440" : "#ECEFF4");
+  document.getElementById("themeColorMeta").setAttribute("content", isDark ? "#19191B" : "#F0F1F3");
   const btn = document.getElementById("themeBtn");
   btn.innerHTML = "";
   btn.append(icon(isDark ? "sun" : "moon"));

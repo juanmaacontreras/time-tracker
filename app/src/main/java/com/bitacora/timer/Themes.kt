@@ -19,14 +19,15 @@ object Themes {
 
     val ORDER = listOf("azul", "verde", "violeta", "arcilla", "grafito")
 
-    // Acentos Nord: Frost para azul/grafito, Aurora para verde/violeta/arcilla. En claro
-    // van un poco más oscuros que los originales de Nord para que se lean sobre blanco.
+    // "azul" es el acento de todas sus apps y "grafito" su tinta: los dos los escribe
+    // `estilo`, así que con la gama Carbón son dos grises (el id queda: está guardado en el
+    // perfil). Los otros tres no cambian. En claro van más oscuros, para leerse sobre blanco.
     private val PALETTES = mapOf(
-        "azul"    to Accent(0xFF5E81AC.toInt(), 0xFF81A1C1.toInt(), 0xFF3F86B0.toInt(), 0xFF88C0D0.toInt()),
+        "azul"    to Accent(0xFF4C4D4F.toInt(), 0xFFBDBEC0.toInt(), 0xFF3F86B0.toInt(), 0xFF88C0D0.toInt()),
         "verde"   to Accent(0xFF5F8A4E.toInt(), 0xFFA3BE8C.toInt(), 0xFF6E9F5A.toInt(), 0xFFB4CF9C.toInt()),
         "violeta" to Accent(0xFF8A6585.toInt(), 0xFFB48EAD.toInt(), 0xFF9C74A0.toInt(), 0xFFC6A4C0.toInt()),
         "arcilla" to Accent(0xFFB4694F.toInt(), 0xFFD08770.toInt(), 0xFFC9784F.toInt(), 0xFFE09A82.toInt()),
-        "grafito" to Accent(0xFF4C566A.toInt(), 0xFFD8DEE9.toInt(), 0xFF5E81AC.toInt(), 0xFF88C0D0.toInt())
+        "grafito" to Accent(0xFF3E3E40.toInt(), 0xFFDADBDD.toInt(), 0xFF3F86B0.toInt(), 0xFF88C0D0.toInt())
     )
 
     fun isValid(id: String): Boolean = PALETTES.containsKey(id)

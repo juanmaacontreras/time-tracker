@@ -24,7 +24,7 @@ object RemoteUi {
     // lo elige el usuario: los de Store.COLORS son profundos, pero uno viejo puede no serlo).
     fun contrastOn(bg: Int): Int {
         val yiq = (Color.red(bg) * 299 + Color.green(bg) * 587 + Color.blue(bg) * 114) / 1000.0
-        return if (yiq >= 150) Color.parseColor("#2E3440") else Color.WHITE
+        return if (yiq >= 150) Color.parseColor("#19191B") else Color.WHITE
     }
 
     fun colorOf(act: JSONObject?): Int = parseColor(act?.optString("color", "") ?: "")

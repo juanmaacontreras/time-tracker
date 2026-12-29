@@ -118,6 +118,12 @@
   0,2-1 s. Celu → web abierta: ~1 s. Web → celu con la app cerrada: 3-4 s, el camino
   trigger → `pg_net` → Edge Function → FCM → pull. Con la app cerrada y nada corriendo sigue
   siendo la única vía. Con el cronómetro corriendo, desde diciembre, está `RunService`.
+- **Xiaomi no deja despertar una app cerrada (2026-12-29, confirmado en su celu).** Con la app en
+  segundo plano el push llegaba al instante; cerrada, no aparecía nada en más de un minuto. Se
+  arregló con «Inicio automático» activado (Ajustes, buscar "inicio automático"; en la info de la app
+  no está) y la batería en «Sin restricciones». Se activaron juntos: no se sabe si alcanza con uno.
+  Una app no puede darse ese permiso ni hay API para saber si lo tiene. En `pushes`, `free: true` y
+  `bucket: 5` dicen que la batería ya está sin restricciones; del inicio automático no dicen nada.
 - **Un push urgente que no muestra nada le baja la prioridad a todos (2026-12-29).** Arrancar
   en la PC tardó 20 s en aparecer en el celu cerrado; en un emulador con buena red, 1,5 s (0,9 s con el
   servidor nuevo; dormido, 0,7-2,3 s). El

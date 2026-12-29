@@ -7,7 +7,7 @@ elegido por el usuario: **el libro suma a su materia**).
 ## El contrato: la bandeja `USER_KEY::atril`
 
 Una fila más de la tabla `buckets`. **La escribe solo Atril** (su Edge Function `bitacora`,
-cada 15 minutos y solo si algo cambió); Bitácora solo la lee. Las bases siguen separadas: si
+que mira cada minuto y escribe solo si algo cambió); Bitácora solo la lee. Las bases siguen separadas: si
 Atril se cae, Bitácora anda igual, y al revés.
 
 ```json
@@ -56,8 +56,27 @@ Los casos `atril` de `tests/fixtures/shared.json` corren contra la app y la web.
 ## Lo que no hace
 
 - No avisa por push: la bandeja tiene sufijo `atril`, que no es un perfil, y la función
-  `push-on-change` no encuentra dispositivos. Las sesiones aparecen en el próximo sync
-  (abrir la app, el ciclo de la web o cualquier otro cambio).
+  `push-on-change` no encuentra dispositivos. Con la app o la web en pantalla llegan solas:
+  `Live` escucha también esa fila (desde el 2026-12-29). Si no, en el próximo sync (abrir la
+  app o cualquier otro cambio).
 - Una sesión borrada en Atril no se borra acá.
 - Editar una importada (cambiarle la actividad o borrarla) gana mientras Atril no la
   actualice; solo la actualiza mientras esa sesión sigue en curso.
+
+## El camino de vuelta: el libro en papel (desde el 2026-12-29)
+
+Lo que se cronometra acá a mano leyendo en papel también es lectura, y Atril lo muestra en su
+Resumen. La misma función de Atril lee la fila del perfil (`USER_KEY`), **sin escribirla
+nunca**, y se queda con las sesiones:
+
+- de actividades vivas cuya categoría se llama "Libro" (las de estudio no: no son un libro);
+- vivas, de un minuto o más y cuyo id **no** empieza con `atril-` (esas salieron de allá).
+
+El libro se busca por nombre, con la misma regla de arriba (`AtrilImport.key`); si no está en
+Atril, la sesión llega igual con el nombre de la actividad, sin lo que va entre paréntesis. El
+rato que Atril ya contó por su lado se descuenta, y si es la mitad o más de la sesión, no pasa.
+Editar o borrar una acá se refleja allá al minuto.
+
+Lo que lee Atril (y `cerebro`, en `horas.py`) de esa fila, y no puede cambiar sin avisarles:
+`activities[{id, name, type, deleted}]`, `categories[{id, name, deleted}]`,
+`sessions[{id, actId, start, end, deleted}]`. Lo cuida un caso de `tests/web.test.js`.

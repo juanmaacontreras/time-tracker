@@ -175,8 +175,9 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacks(syncLoop); handler.postDelayed(syncLoop, SYNC_LOOP_MS)
         // Con la app en pantalla los cambios de otros dispositivos llegan por Realtime en
         // menos de 1 s, sin esperar el push. Cambiar de perfil vuelve a pasar por acá y
-        // Live se resuscribe a los buckets del perfil nuevo.
-        Live.start(listOf(Config.INDEX_KEY, Config.bucketKey(Store.currentProfileId(this)))) { doSync() }
+        // Live se resuscribe a los buckets del perfil nuevo. La bandeja de Atril también:
+        // lo recién leído aparece solo, sin esperar al próximo ciclo.
+        Live.start(listOf(Config.INDEX_KEY, Config.bucketKey(Store.currentProfileId(this)), Config.ATRIL_KEY)) { doSync() }
         registerPushToken()
         UpdateCard.check(this, UpdateCard.Look.SYSTEM)
     }

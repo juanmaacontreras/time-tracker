@@ -1161,7 +1161,7 @@ let lastSyncAt = 0;
 async function sync(afterLocalChange = false) {
   if (syncing) { if (afterLocalChange) syncAgain = true; return; }
   syncing = true; syncAgain = false; lastSyncAt = Date.now(); setSync("sync");
-  Live.watch([INDEX_KEY, bucketKey(Store.currentProfileId())]);
+  Live.watch([INDEX_KEY, bucketKey(Store.currentProfileId()), ATRIL_KEY]);
   try {
     // El perfil se fija UNA vez, antes de bajar: si el usuario cambia de perfil mientras
     // tanto, Store.merge lo detecta y descarta el ciclo (no mezcla datos de dos perfiles).
@@ -1192,7 +1192,7 @@ async function sync(afterLocalChange = false) {
 
 /* ====================== LIVE (Supabase Realtime) ======================
    Conexión abierta con el servidor: avisa apenas cambia el bucket del perfil activo (o
-   el índice de perfiles), y entonces se corre sync(). Es el equivalente web del push
+   el índice de perfiles, o la bandeja de Atril), y entonces se corre sync(). Es el equivalente web del push
    de la app: un "timbre" sin datos — el aviso trae la fila entera, pero se ignora y se
    va a buscar por el camino normal, que ya sabe fusionar y descartar lo de otro perfil.
 

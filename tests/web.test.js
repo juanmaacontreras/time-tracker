@@ -125,5 +125,16 @@ for (const c of fixtures.lastEnd) {
   });
 }
 
+// Otros proyectos leen la fila del perfil: Atril (docs/atril.md, "El camino de vuelta") y Cerebro.
+check("la fila del perfil conserva los campos que leen Atril y Cerebro", () => {
+  load({ activities: [], sessions: [] });
+  Store.addCategory("Libro", "", "#4A75AE"); Store.addActivity("Fundación (Isaac Asimov)", Store.categories().find(c => c.name === "Libro").id, "#4A75AE");
+  const act = Store.root().activities[0].id;
+  Date.now = () => 1000000; Store.toggle(act); Date.now = () => 1060000; Store.toggle(act); Date.now = realNow;
+  const sent = Store._payload(Store.root()), has = (o, ...ks) => ks.forEach(k => assert.ok(k in o, "falta " + k));
+  const cat = sent.categories.find(c => c.name === "Libro"); has(cat, "id", "name", "deleted"); has(sent.activities[0], "id", "name", "type", "deleted"); has(sent.sessions[0], "id", "actId", "start", "end", "deleted");
+  assert.strictEqual(sent.activities[0].type, cat.id); assert.strictEqual(sent.sessions[0].actId, sent.activities[0].id);
+});
+
 if (failures) { console.log("\n" + failures + " caso(s) fallaron"); process.exit(1); }
 console.log("\nTodos los casos compartidos pasan en la web.");

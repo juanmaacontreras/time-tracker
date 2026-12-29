@@ -8,7 +8,7 @@ import java.util.Locale
 /**
  * Sesiones de lectura y escucha que llegan de Atril (el lector de EPUBs, otro proyecto).
  *
- * Atril publica cada 15 minutos su "bandeja" en el bucket USER_KEY::atril (ver
+ * Atril publica su "bandeja", a lo sumo un minuto después de cada cambio, en el bucket USER_KEY::atril (ver
  * docs/atril.md): los libros (id, título, autor, materia) y las sesiones de los últimos 60
  * días. Atril es el único que escribe ese bucket; Bitácora solo lo lee. Este objeto lo
  * convierte en actividades y sesiones normales y las pasa por Merge.list, la misma fusión

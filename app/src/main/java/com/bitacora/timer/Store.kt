@@ -824,6 +824,16 @@ object Store {
         return MergeResult(changed, if (remoteBehind(obj, remote)) payload(obj) else null)
     }
 
+    /** El cronómetro que trajo un push (ver RunMerge.ring). True si cambió algo: hay que redibujar. */
+    @Synchronized
+    fun ring(ctx: Context, profileId: String, ring: JSONObject): Boolean {
+        if (currentProfileId(ctx) != profileId) return false
+        val obj = root(ctx)
+        val changed = RunMerge.ring(obj, ring)
+        if (changed) write(ctx, obj)
+        return changed
+    }
+
     /**
      * Lo que hay que subir si el dataset en memoria ya incluye la última fila vista, o null
      * si no hay garantía de eso (recién leído del disco, otro perfil): subirlo sin fusionar

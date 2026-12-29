@@ -129,6 +129,23 @@ internal object RunMerge {
         return changed
     }
 
+    /**
+     * El cronómetro que vino adentro de un push: { run, sessions: [lo que se cerró con ese
+     * cambio] }. Sirve para mostrarlo sin esperar la red; la fila entera se baja después. Por
+     * eso solo se toma lo que se entiende con ese pedacito, sin riesgo de perder algo de acá:
+     * lo que arranca si acá no corre otra cosa, y el fin de lo mismo que corre acá con su
+     * sesión. El resto espera a la fila. Devuelve true si cambió algo.
+     */
+    fun ring(obj: JSONObject, ring: JSONObject): Boolean {
+        val mine = Run.of(obj)
+        val theirs = Run.remote(ring.optJSONObject("run"))
+        if (theirs.changedAt <= mine.changedAt) return false
+        val closed = ring.optJSONArray("sessions") ?: JSONArray()
+        val clear = if (theirs.started) !mine.started || mine.key == theirs.key
+            else mine.started && (0 until closed.length()).any { keyOf(closed.getJSONObject(it)) == mine.key }
+        return clear && Store.mergeData(obj, ring)
+    }
+
     private fun dead(s: JSONObject) = s.optBoolean("deleted", false)
     private fun keyOf(s: JSONObject) = s.optString("actId") + "|" + s.optLong("start")
 

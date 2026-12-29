@@ -6,7 +6,7 @@ import org.json.JSONObject
 
 /**
  * Registro de dispositivos para push, sincronizado bajo Config.DEVICES_KEY.
- * Cada entrada: { deviceId, token, profileId, updatedAt, deleted }.
+ * Cada entrada: { deviceId, token, profileId, updatedAt, deleted, model, pushes }.
  *
  *  - deviceId: id local estable de la instalación. Sin esto, cada arranque agregaría
  *    una entrada nueva en vez de pisar la propia.
@@ -15,12 +15,16 @@ import org.json.JSONObject
  *    cambió; sin ese dato, un cambio en cualquier perfil despertaría a todos al pedo
  *    (cada uno iría a buscar su propio bucket, que no cambió, y se volvería a dormir).
  *
+ *  - pushes: cómo llegaron los últimos avisos del cronómetro (ver PushService). Es la única
+ *    forma de saber desde afuera si el teléfono los demora.
+ *
  * Se fusiona por deviceId + updatedAt, igual que actividades/sesiones/perfiles.
  */
 object Devices {
     private const val PREFS = "bitacora_app"
     private const val KEY = "devicesIndex"
     private const val DEVICE_ID_KEY = "deviceId"
+    private const val PUSHES = 12
 
     @Volatile private var cache: JSONObject? = null
 
@@ -72,6 +76,19 @@ object Devices {
         val upload = if (Merge.behind(rem, arr, "deviceId"))
             JSONObject().put("devices", JSONArray(arr.toString())) else null
         return MergeResult(changed, upload)
+    }
+
+    /** Suma un aviso a los últimos de este dispositivo. Queda acá, y sube en el próximo syncDevices. */
+    @Synchronized
+    fun log(ctx: Context, entry: JSONObject) {
+        val obj = index(ctx)
+        val arr = obj.getJSONArray("devices")
+        val id = deviceId(ctx)
+        val mine = (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("deviceId") == id } ?: return
+        val old = mine.optJSONArray("pushes") ?: JSONArray()
+        mine.put("pushes", JSONArray(((0 until old.length()).map { old.getJSONObject(it) } + entry).takeLast(PUSHES)))
+            .put("model", android.os.Build.MODEL).put("updatedAt", maxOf(Store.now(), mine.optLong("updatedAt", 0L) + 1))
+        write(ctx, obj)
     }
 
     private fun registerLocal(ctx: Context, arr: JSONArray, token: String): Boolean {

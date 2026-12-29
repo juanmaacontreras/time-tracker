@@ -24,12 +24,14 @@ virtual si el id no resuelve.
 
 **Push silencioso vía FCM.** Un trigger de Postgres sobre la tabla `buckets` llama
 (con `pg_net`) a una Edge Function, que busca en el bucket `USER_KEY::devices` qué
-dispositivos tienen activo **ese** perfil y les manda un mensaje de datos con
-`priority: HIGH`. El mensaje es solo un "timbre": no lleva ningún dato, solo el
-`profileId`, y la app sale a buscar el resto por su cuenta — así los datos reales
-nunca pasan por Google. Los buckets `::index` y `::devices` se saltean explícitamente
-en la función; saltear `::devices` es lo que corta la realimentación (registrar un
-token escribe ese bucket).
+dispositivos tienen activo **ese** perfil y les manda un mensaje de datos, salvo al que
+escribió (`by`, el `deviceId` que la app deja en la fila; la web no lo pone). Si cambió el
+cronómetro, va con `priority: HIGH` y lo lleva adentro (`ring`: el bloque `run` y la sesión
+que se cerró, en ids y horas): el teléfono lo muestra apenas llega, sin red
+(`RunMerge.ring`), y después baja la fila. Cualquier otro cambio va con prioridad normal y
+es solo un "timbre" con el `profileId`. Los nombres nunca pasan por Google. Los buckets
+`::index`, `::devices` y `::atril` no avisan a nadie; saltear `::devices` es lo que corta la
+realimentación (registrar un token escribe ese bucket).
 
 **El sistema de tokens se repara solo.** Si FCM contesta `UNREGISTERED` (token muerto
 por reinstalación o cambio de firma), la Edge Function marca esa entrada como borrada,

@@ -72,34 +72,23 @@ object Devices {
         val rem = remote?.optJSONArray("devices")
         var changed = Merge.list(arr, rem, "deviceId")
         if (token.isNotEmpty()) changed = registerLocal(ctx, arr, token) || changed
-        return finish(ctx, obj, rem, changed)
-    }
-
-    private fun finish(ctx: Context, obj: JSONObject, rem: JSONArray?, changed: Boolean): MergeResult {
-        val arr = obj.getJSONArray("devices")
         if (changed) write(ctx, obj)
         val upload = if (Merge.behind(rem, arr, "deviceId"))
             JSONObject().put("devices", JSONArray(arr.toString())) else null
         return MergeResult(changed, upload)
     }
 
-    /** Suma un aviso a los últimos de este dispositivo. Repetirlo (un reintento) no lo duplica. */
+    /** Suma un aviso a los últimos de este dispositivo. Queda acá, y sube en el próximo syncDevices. */
     @Synchronized
-    fun mergeAndLog(ctx: Context, remote: JSONObject?, entry: JSONObject): MergeResult {
+    fun log(ctx: Context, entry: JSONObject) {
         val obj = index(ctx)
         val arr = obj.getJSONArray("devices")
-        val rem = remote?.optJSONArray("devices")
-        var changed = Merge.list(arr, rem, "deviceId")
         val id = deviceId(ctx)
-        val mine = (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("deviceId") == id }
-        if (mine != null) {
-            val old = mine.optJSONArray("pushes") ?: JSONArray()
-            val kept = (0 until old.length()).map { old.getJSONObject(it) }.filter { it.optLong("got") != entry.getLong("got") }
-            mine.put("pushes", JSONArray((kept + entry).takeLast(PUSHES))).put("model", android.os.Build.MODEL)
-                .put("updatedAt", maxOf(Store.now(), mine.optLong("updatedAt", 0L) + 1))
-            changed = true
-        }
-        return finish(ctx, obj, rem, changed)
+        val mine = (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("deviceId") == id } ?: return
+        val old = mine.optJSONArray("pushes") ?: JSONArray()
+        mine.put("pushes", JSONArray(((0 until old.length()).map { old.getJSONObject(it) } + entry).takeLast(PUSHES)))
+            .put("model", android.os.Build.MODEL).put("updatedAt", maxOf(Store.now(), mine.optLong("updatedAt", 0L) + 1))
+        write(ctx, obj)
     }
 
     private fun registerLocal(ctx: Context, arr: JSONArray, token: String): Boolean {

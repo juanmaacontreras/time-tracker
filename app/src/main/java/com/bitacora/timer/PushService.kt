@@ -48,7 +48,9 @@ class PushService : FirebaseMessagingService() {
         //
         // Solo se redibuja si llegó algo nuevo.
         Surfaces.refreshIfStale(ctx, Sync.syncProfile(ctx, PUSH_TIMEOUT_MS))
-        if (ring != null) Sync.logPush(ctx, report(ctx, message, got, shown))
+        if (ring == null) return
+        Devices.log(ctx, report(ctx, message, got, shown))
+        Sync.syncDevices(ctx, "")
     }
 
     // Tiempos en ms y con qué prioridad llegó. Google baja a normal los avisos urgentes de una

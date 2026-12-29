@@ -105,11 +105,6 @@ object Sync {
     // del lock de Store, porque Devices toma los dos en el orden inverso.
     private fun signed(ctx: Context, data: JSONObject?) = data?.put("by", Devices.deviceId(ctx))
 
-    /** Deja anotado en el registro de dispositivos cómo llegó un push (ver PushService). */
-    fun logPush(ctx: Context, entry: JSONObject) {
-        syncBucket(Config.DEVICES_KEY, DEFAULT_TIMEOUT_MS) { remote -> Devices.mergeAndLog(ctx, remote, entry) }
-    }
-
     /** Solo el índice de perfiles (pantalla de selección, renombres y temas). */
     fun syncIndex(ctx: Context): Boolean =
         syncBucket(Config.INDEX_KEY, DEFAULT_TIMEOUT_MS) { remote -> ProfileStore.merge(ctx, remote) }

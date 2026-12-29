@@ -14,7 +14,8 @@ Confirmado funcionando en dispositivo real:
   permita a la app en segundo plano.
 - ⏳ **El aviso trae el cronómetro adentro** (2026-12-29, app + servidor, pedido por el usuario:
   "tardó 20 segundos en aparecer en el celu"): ver "Un push urgente que no muestra nada" en
-  `docs/gotchas.md`. Probado en un emulador, también sin red; falta leer `pushes` de su celu.
+  `docs/gotchas.md`. Servidor y app publicados; probado en un emulador contra el
+  servidor real, también sin red y dormido. Falta leer `pushes` de su celu.
 - ✅ Perfiles multi-usuario sincronizados (app + web), con borrado que exige escribir
   "borrar".
 - ✅ 5 temas de color por perfil (app + web).

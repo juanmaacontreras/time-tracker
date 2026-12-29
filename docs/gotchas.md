@@ -119,7 +119,8 @@
   trigger → `pg_net` → Edge Function → FCM → pull. Con la app cerrada y nada corriendo sigue
   siendo la única vía. Con el cronómetro corriendo, desde diciembre, está `RunService`.
 - **Un push urgente que no muestra nada le baja la prioridad a todos (2026-12-29).** Arrancar
-  en la PC tardó 20 s en aparecer en el celu cerrado; en un emulador con buena red, 1,5 s. El
+  en la PC tardó 20 s en aparecer en el celu cerrado; en un emulador con buena red, 1,5 s (0,9 s con el
+  servidor nuevo; dormido, 0,7-2,3 s). El
   servidor contesta en ~1 s: lo demás es el teléfono. Dos causas posibles, las dos
   atendidas: Google pasa a normal los mensajes HIGH de una app si no terminan en una
   notificación visible (mandábamos HIGH por cualquier cambio, hasta un renombre, y también al

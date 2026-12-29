@@ -1,9 +1,9 @@
 // Edge Function: avisa por push a los dispositivos cuando cambia el bucket de un perfil.
 //
 // La dispara un trigger de Postgres sobre la tabla `buckets` (ver supabase/trigger.sql).
-// Lo único que manda es un "timbre": un mensaje de datos SIN contenido, que solo dice
-// qué perfil cambió para que la app vaya a buscarlo por su cuenta. Los datos reales
-// nunca pasan por Firebase.
+// Manda un mensaje de datos que dice qué perfil cambió, para que la app vaya a buscarlo por
+// su cuenta. Si lo que cambió es el cronómetro, además lo lleva adentro ("ring"), en ids y
+// horas: el teléfono lo muestra sin salir a la red. Los nombres nunca pasan por Firebase.
 //
 // Secrets que necesita (Dashboard → Edge Functions → Secrets):
 //   FCM_PROJECT_ID    id del proyecto de Firebase (ej. bitacora-7ddfa)
@@ -98,12 +98,15 @@ Deno.serve(async (req) => {
     return new Response("unauthorized", { status: 401 });
   }
 
-  let userKey = "";
+  // urgent: cambió el cronómetro, y run y sessions son lo que hay que mostrar. by: el
+  // dispositivo que escribió, que no necesita enterarse.
+  let body: { user_key?: string; urgent?: boolean; run?: unknown; sessions?: unknown[]; by?: string } = {};
   try {
-    userKey = (await req.json())?.user_key ?? "";
+    body = (await req.json()) ?? {};
   } catch {
     return new Response("bad body", { status: 400 });
   }
+  const userKey = body.user_key ?? "";
   if (!userKey) return new Response("missing user_key", { status: 400 });
 
   // Estructura de las claves: "BASE" es el perfil por defecto y "BASE::<algo>" el resto.
@@ -122,6 +125,8 @@ Deno.serve(async (req) => {
 
   // Qué dispositivos están parados en ese perfil ahora mismo.
   const devicesKey = `${base}::devices`;
+  const access = getAccessToken();  // a la vez que la lectura de dispositivos
+  access.catch(() => {});
   const devRes = await fetch(
     `${SUPABASE_URL}/rest/v1/buckets?user_key=eq.${encodeURIComponent(devicesKey)}&select=data`,
     { headers: { apikey: SERVICE_ROLE, Authorization: `Bearer ${SERVICE_ROLE}` } },
@@ -134,7 +139,7 @@ Deno.serve(async (req) => {
 
   const targets = devices
     .filter((d: Record<string, unknown>) =>
-      !d.deleted && d.token && d.profileId === profileId
+      !d.deleted && d.token && d.profileId === profileId && !(body.by && d.deviceId === body.by)
     )
     .map((d: Record<string, unknown>) => String(d.token));
 
@@ -142,11 +147,19 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ profileId, sent: 0 }), { status: 200 });
   }
 
-  const accessToken = await getAccessToken();
+  const accessToken = await access;
 
   // Mensaje SOLO de datos (sin bloque "notification"): Android no dibuja nada por su
   // cuenta, se lo entrega a PushService y la app decide. priority HIGH es lo que hace
-  // que el equipo se despierte aunque esté en Doze.
+  // que el equipo se despierte aunque esté en Doze, y va solo con el cronómetro: Google le
+  // baja la prioridad a todo lo de una app cuyos avisos urgentes no terminan en algo que se
+  // ve, y entonces el "arrancó" llegaba a los 20 segundos.
+  const urgent = body.urgent ?? true;
+  const data: Record<string, string> = { profileId };
+  if (body.run) {
+    const ring = JSON.stringify({ run: body.run, sessions: body.sessions ?? [] });
+    if (ring.length < 3000) data.ring = ring;  // un mensaje no puede pasar de 4 KB
+  }
   const dead: string[] = [];
   const results = await Promise.all(
     targets.map(async (token: string) => {
@@ -161,20 +174,20 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             message: {
               token,
-              data: { profileId },
-              android: { priority: "HIGH" },
+              data,
+              android: { priority: urgent ? "HIGH" : "NORMAL" },
             },
           }),
         },
       );
       if (!r.ok) {
-        const body = await r.text();
-        console.error(`fcm ${r.status} para ${token.slice(0, 12)}…: ${body}`);
+        const why = await r.text();
+        console.error(`fcm ${r.status} para ${token.slice(0, 12)}…: ${why}`);
         // Token muerto: la instalación a la que pertenecía ya no existe (se desinstaló
         // la app, se borraron sus datos, o cambió la firma del APK). Se marca borrado
         // para que la app lo note y se vuelva a registrar sola en su próxima apertura.
         // Sin esto el push queda roto en silencio y para siempre.
-        if (r.status === 404 || body.includes("UNREGISTERED") || body.includes("INVALID_ARGUMENT")) {
+        if (r.status === 404 || why.includes("UNREGISTERED") || why.includes("INVALID_ARGUMENT")) {
           dead.push(token);
         }
       }

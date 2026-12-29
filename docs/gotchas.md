@@ -118,6 +118,17 @@
   0,2-1 s. Celu → web abierta: ~1 s. Web → celu con la app cerrada: 3-4 s, el camino
   trigger → `pg_net` → Edge Function → FCM → pull. Con la app cerrada y nada corriendo sigue
   siendo la única vía. Con el cronómetro corriendo, desde diciembre, está `RunService`.
+- **Un push urgente que no muestra nada le baja la prioridad a todos (2026-12-29).** Arrancar
+  en la PC tardó 20 s en aparecer en el celu cerrado; en un emulador con buena red, 1,5 s. El
+  servidor contesta en ~1 s: lo demás es el teléfono. Dos causas posibles, las dos
+  atendidas: Google pasa a normal los mensajes HIGH de una app si no terminan en una
+  notificación visible (mandábamos HIGH por cualquier cambio, hasta un renombre, y también al
+  que escribió), y con el aviso vacío había que salir a la red, que con la app cerrada puede
+  estar cortada (7 s de espera y después `SyncWorker`). **Cómo saber cuál es:** cada aviso del
+  cronómetro queda anotado en `USER_KEY::devices`, campo `pushes` del dispositivo (los últimos
+  12): `late` = ms desde que Google lo aceptó, `shown` y `synced` = ms desde que llegó, `high` y
+  `wasHigh` = prioridad con que llegó y con que salió, `free` = sin ahorro de batería,
+  `limited` = segundo plano restringido, `bucket` = App Standby (10 activa … 45 restringida).
 - **Redibujar solo si el sync trajo cambios.** Mismo motivo, versión local: `render()`
   reconstruye la lista, la notificación y los dos widgets, y refrescar el widget
   reaplica `setChronometer` sobre un cronómetro en vivo (el "flash del número

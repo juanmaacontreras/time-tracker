@@ -13,7 +13,29 @@ returns trigger
 language plpgsql
 security definer
 as $$
+declare
+  body jsonb := jsonb_build_object('user_key', new.user_key, 'by', new.data->>'by', 'urgent', false);
+  run jsonb := new.data->'run';
+  was jsonb;
+  closed jsonb;
 begin
+  -- No son datos de un perfil: no despiertan a nadie.
+  if new.user_key like '%::devices' or new.user_key like '%::index' or new.user_key like '%::atril' then
+    return new;
+  end if;
+  -- Si cambió el cronómetro, el aviso es urgente y lo lleva adentro, con la sesión que se
+  -- cerró en ese mismo cambio. Si algo viene raro, sale el aviso común: esto nunca puede
+  -- hacer fallar la escritura.
+  begin
+    if tg_op = 'UPDATE' then was := old.data->'run'; end if;
+    if run->>'changedAt' is distinct from was->>'changedAt' then
+      select coalesce(jsonb_agg(s), '[]'::jsonb) into closed
+      from jsonb_array_elements(new.data->'sessions') s
+      where abs((s->>'updatedAt')::numeric - (run->>'changedAt')::numeric) <= 50;
+      body := body || jsonb_build_object('urgent', true, 'run', run, 'sessions', closed);
+    end if;
+  exception when others then null;
+  end;
   perform net.http_post(
     url := 'https://rjjrudenrxixofwhsknk.supabase.co/functions/v1/push-on-change',
     headers := jsonb_build_object(
@@ -21,7 +43,7 @@ begin
       -- CAMBIAR: mismo valor que el secret PUSH_SECRET de la Edge Function.
       'x-push-secret', 'PONER_ACA_EL_PUSH_SECRET'
     ),
-    body := jsonb_build_object('user_key', new.user_key)
+    body := body
   );
   return new;
 end;

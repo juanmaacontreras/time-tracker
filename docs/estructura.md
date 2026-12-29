@@ -38,7 +38,7 @@ web/manifest.json   — PWA: la vuelve instalable (ventana propia, ícono). Ruta
 web/sw.js           — service worker: cache offline + detección de versión nueva. VERSION la inyecta el CI.
 web/icons/          — íconos PNG 192/512, los mismos de la app; los escribe `estilo sync` (~/projects/estilo).
 supabase/
-  functions/push-on-change/index.ts — Edge Function (Deno) que manda el push FCM al cambiar un bucket.
+  functions/push-on-change/index.ts — Edge Function (Deno) que manda el push FCM al cambiar un bucket; el del cronómetro, urgente y con él adentro.
   trigger.sql       — trigger de Postgres + pg_net que llama a esa función. Se corre a mano en el SQL Editor.
   realtime.sql      — agrega `buckets` a la publicación de Realtime (para la web en vivo). Idem, a mano.
 tests/              — casos compartidos app ↔ web (ver "Tests" arriba).

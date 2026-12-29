@@ -65,7 +65,7 @@ object Sync {
         }.apply { start() }
         return syncBucket(Config.bucketKey(pid), timeoutMs, onFail) { remote ->
             side.join()
-            Store.merge(ctx, pid, remote, atril)
+            Store.merge(ctx, pid, remote, atril)?.also { signed(ctx, it.upload) }
         }
     }
 
@@ -80,7 +80,7 @@ object Sync {
         val key = Config.bucketKey(pid)
         val at = seenAt[key]
         if (Config.syncEnabled() && at != null) {
-            val data = Store.mergedPayload(ctx, pid)
+            val data = signed(ctx, Store.mergedPayload(ctx, pid))
             if (data != null && (try { push(key, data, at, DEFAULT_TIMEOUT_MS) } catch (e: Exception) { false })) return false
         }
         return syncProfile(ctx)
@@ -99,6 +99,15 @@ object Sync {
         val result = Store.merge(ctx, pid, data) ?: return false
         saw(key, row.optLong("updated_at", 0L))
         return if (result.upload == null) result.changed else syncProfile(ctx) || result.changed
+    }
+
+    // Quién escribió: el servidor no le avisa a este dispositivo de su propio cambio. Fuera
+    // del lock de Store, porque Devices toma los dos en el orden inverso.
+    private fun signed(ctx: Context, data: JSONObject?) = data?.put("by", Devices.deviceId(ctx))
+
+    /** Deja anotado en el registro de dispositivos cómo llegó un push (ver PushService). */
+    fun logPush(ctx: Context, entry: JSONObject) {
+        syncBucket(Config.DEVICES_KEY, DEFAULT_TIMEOUT_MS) { remote -> Devices.mergeAndLog(ctx, remote, entry) }
     }
 
     /** Solo el índice de perfiles (pantalla de selección, renombres y temas). */

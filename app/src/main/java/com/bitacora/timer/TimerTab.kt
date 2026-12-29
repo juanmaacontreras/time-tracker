@@ -89,12 +89,12 @@ internal fun MainActivity.renderBanner(runId: String) {
 
     val pause = pillButton(if (paused) "Seguir" else "Pausar", if (paused) R.drawable.ic_play else R.drawable.ic_pause, primary = true, surface = heroBg) {
         if (Store.runningPaused(this)) Store.resume(this) else Store.pause(this)
-        render(); doSync()
+        render(); sendMine()
     }
     pause.layoutParams = lp(w = 0, weight = 1f, right = 5)
     val stop = pillButton("Parar", R.drawable.ic_stop, primary = false, surface = heroBg) {
         Store.stop(this)
-        render(); doSync()
+        render(); sendMine()
     }
     stop.layoutParams = lp(w = 0, weight = 1f, left = 5)
     heroActions.addView(pause)
@@ -177,7 +177,7 @@ internal fun MainActivity.buildRow(act: JSONObject, runId: String, todaySecs: Lo
         } else {
             Store.toggle(this, id)
             render()
-            doSync()
+            sendMine()
         }
     }
     // Mantener presionado abre la edición directa, sin entrar al modo global.

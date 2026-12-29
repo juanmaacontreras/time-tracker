@@ -1,5 +1,6 @@
 package com.bitacora.timer
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -15,7 +16,7 @@ import androidx.core.content.ContextCompat
 
 object Notifs {
     private const val CHANNEL = "bitacora_timer"
-    private const val NOTIF_ID = 1001
+    const val ID = 1001
 
     private fun ensureChannel(ctx: Context) {
         val ch = NotificationChannel(CHANNEL, "Cronómetro", NotificationManager.IMPORTANCE_LOW)
@@ -23,15 +24,31 @@ object Notifs {
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 
-    // Muestra u oculta la notificacion segun el estado actual (corriendo o no).
+    // Muestra u oculta la notificacion segun el estado actual (corriendo o no). Mientras
+    // corre, además, la sostiene RunService.
     fun update(ctx: Context) {
-        ensureChannel(ctx)
         val nm = NotificationManagerCompat.from(ctx)
-        val runId = Store.runningActId(ctx)
-        if (runId.isEmpty()) {
-            nm.cancel(NOTIF_ID)
-            return
+        val n = build(ctx)
+        try {
+            if (n == null) nm.cancel(ID) else nm.notify(ID, n)
+        } catch (e: SecurityException) {
+            // sin permiso de notificaciones; la app sigue funcionando igual
         }
+        RunService.follow(ctx)
+    }
+
+    // Lo que RunService le muestra al sistema si al arrancar ya no corre nada: la saca
+    // enseguida, no llega a verse.
+    fun blank(ctx: Context): Notification {
+        ensureChannel(ctx)
+        return NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notif).build()
+    }
+
+    /** La notificación del cronómetro, o null si no hay nada corriendo ni en pausa. */
+    fun build(ctx: Context): Notification? {
+        ensureChannel(ctx)
+        val runId = Store.runningActId(ctx)
+        if (runId.isEmpty()) return null
         val a = Store.activityById(ctx, runId)
         val name = a?.optString("name") ?: "Cronómetro"
         val cat = if (a != null) Store.categoryForActivity(ctx, a) else null
@@ -110,12 +127,8 @@ object Notifs {
             .setCustomContentView(small)
             .setCustomBigContentView(big)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-
-        val n = builder.build()
-        try {
-            nm.notify(NOTIF_ID, n)
-        } catch (e: SecurityException) {
-            // sin permiso de notificaciones; la app sigue funcionando igual
-        }
+            // Sin esto Android 12+ demora hasta 10 s en mostrar la de un servicio.
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        return builder.build()
     }
 }

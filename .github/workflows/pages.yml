@@ -38,7 +38,7 @@ jobs:
       # Los mismos casos que corre la app (tests/fixtures): si la web deja de fusionar
       # igual que la app, no se publica.
       - name: Tests compartidos de sync
-        run: node tests/web.test.js
+        run: node tests/web.test.js && node tests/devices.test.js
 
       - name: Inyectar versión en el service worker
         run: |

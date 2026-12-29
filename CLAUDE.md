@@ -40,6 +40,7 @@ el repo. Pedido explícito del usuario.
 ```bash
 gradle testDebugUnitTest          # app: SharedFixturesTest contra tests/fixtures/shared.json
 node tests/web.test.js            # web: la misma batería contra index.html
+node tests/devices.test.js        # tres dispositivos al azar, con avisos que se pierden
 gradle assembleDebug lintDebug    # en una copia, con ANDROID_HOME temporal
 claude-budget                     # contexto al arrancar, meta < 3000 tokens
 ```

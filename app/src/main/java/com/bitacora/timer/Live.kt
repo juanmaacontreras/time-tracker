@@ -2,7 +2,6 @@ package com.bitacora.timer
 
 import android.os.Handler
 import android.os.Looper
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -13,16 +12,21 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 /**
- * Supabase Realtime mientras la app está en pantalla. Espejo de `Live` en
- * web/index.html: mismo protocolo (Phoenix vsn 2.0.0, cada mensaje es un array
- * [join_ref, ref, topic, event, payload]) y mismo criterio — el aviso es un "timbre",
- * se ignora lo que trae y se sale a buscar por el camino normal de Sync, que ya sabe
- * fusionar y descartar lo de otro perfil.
+ * Supabase Realtime mientras la app está en pantalla o hay algo corriendo. Espejo de
+ * `Live` en web/index.html: mismo protocolo (Phoenix vsn 2.0.0, cada mensaje es un array
+ * [join_ref, ref, topic, event, payload]). El aviso trae la fila que cambió y la recibe
+ * Sync.receive, que sabe fusionar y descartar lo de otro perfil.
  *
  * Por qué además del push: el push pasa por trigger → Edge Function → FCM → teléfono,
- * y eso tarda 3-4 s. Con la app abierta, un WebSocket directo llega en menos de 1 s.
- * Con la app en segundo plano Android no deja sostener una conexión abierta, y ahí el
- * push sigue siendo la única vía: este objeto vive entre onResume y onPause, nada más.
+ * tarda 3-4 s y a veces no llega. Un WebSocket directo llega en menos de 1 s.
+ *
+ * En segundo plano Android no deja sostener una conexión abierta salvo con un servicio en
+ * primer plano: eso es RunService, que vive mientras el cronómetro corre — justo cuando
+ * perderse un "parar" deja la notificación contando de más. Sin nada corriendo y con la
+ * app cerrada, la vía es el push.
+ *
+ * Por eso hay dos que pueden pedirlo a la vez, SCREEN y RUN. La conexión es una sola y
+ * los avisos van a la pantalla si está; al cerrarla los sigue recibiendo RunService.
  *
  * Todo el estado se toca solo desde el hilo principal: los callbacks de OkHttp llegan
  * en sus propios hilos y se pasan al main con `main.post`.
@@ -34,7 +38,7 @@ object Live {
     private val client by lazy {
         // readTimeout 0: un WebSocket pasa mucho tiempo sin recibir nada y eso es normal.
         // El ping de OkHttp detecta una conexión muerta sin aviso (cambio de red, NAT).
-        OkHttpClient.Builder()
+        Sync.http.newBuilder()
             .readTimeout(0, TimeUnit.MILLISECONDS)
             .pingInterval(30, TimeUnit.SECONDS)
             .build()
@@ -43,14 +47,17 @@ object Live {
 
     private var ws: WebSocket? = null
     private var keys: List<String> = emptyList()
-    private var onChange: (() -> Unit)? = null
-    private var active = false
+
+    const val SCREEN = 0
+    const val RUN = 1
+    private class Want(val keys: List<String>, val onRow: (JSONObject?) -> Unit)
+    private val wants = java.util.TreeMap<Int, Want>()
+    private val active get() = wants.isNotEmpty()
     private var ref = 0
     private var topic = ""
     private var retry = 0
 
     private const val HEARTBEAT_MS = 25000L  // Phoenix corta un socket callado 60 s
-    private const val DEBOUNCE_MS = 150L
 
     private val heartbeat = object : Runnable {
         override fun run() {
@@ -59,25 +66,35 @@ object Live {
         }
     }
     private val reconnect = Runnable { connect() }
-    private val fire = Runnable { onChange?.invoke() }
 
-    /** Escucha esos buckets y llama a onChange (en el main) cuando cambian. */
-    fun start(watch: List<String>, onChange: () -> Unit) {
+    /** Los buckets del perfil activo: el suyo, el índice de perfiles y la bandeja de Atril. */
+    fun bucketsOf(profileId: String) = listOf(Config.INDEX_KEY, Config.bucketKey(profileId), Config.ATRIL_KEY)
+
+    /**
+     * Escucha los buckets de ese perfil y llama a onRow (en el main) cuando cambian, con la
+     * fila nueva, o con null si hay que salir a buscar.
+     */
+    fun start(who: Int, profileId: String, onRow: (JSONObject?) -> Unit) {
         if (!Config.syncEnabled()) return
-        this.onChange = onChange
-        active = true
-        if (watch == keys && ws != null) return
-        keys = watch
+        wants[who] = Want(bucketsOf(profileId), onRow)
+        apply()
+    }
+
+    /** Suelta onRow: este objeto es global y no debe retener la Activity ni el servicio. */
+    fun stop(who: Int) {
+        if (wants.remove(who) != null) apply()
+    }
+
+    private fun apply() {
+        val want = wants.firstEntry()?.value ?: return close()
+        if (want.keys == keys && ws != null) return
+        keys = want.keys
         if (ws != null) join() else connect()
     }
 
-    /** Cierra todo. Suelta onChange: este objeto es global y no debe retener la Activity. */
-    fun stop() {
-        active = false
-        onChange = null
+    private fun close() {
         main.removeCallbacks(heartbeat)
         main.removeCallbacks(reconnect)
-        main.removeCallbacks(fire)
         ws?.close(1000, null)
         ws = null
         topic = ""
@@ -106,7 +123,9 @@ object Live {
         }
 
         override fun onMessage(webSocket: WebSocket, text: String) {
-            main.post { if (ws === webSocket) handle(webSocket, text) }
+            // Se parsea en este hilo: la fila entera pesa y en el main se notaría.
+            val m = try { JSONArray(text) } catch (e: Exception) { return }
+            main.post { if (ws === webSocket) handle(webSocket, m) }
         }
 
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
@@ -118,8 +137,7 @@ object Live {
         }
     }
 
-    private fun handle(socket: WebSocket, text: String) {
-        val m = try { JSONArray(text) } catch (e: Exception) { return }
+    private fun handle(socket: WebSocket, m: JSONArray) {
         if (m.optString(2) != topic) return
         val event = m.optString(3)
         val payload = m.optJSONObject(4)
@@ -135,15 +153,17 @@ object Live {
                 val wasOk = ok
                 ok = true
                 retry = 0
-                if (!wasOk) ring()
+                if (!wasOk) ring(null)
             }
-            event == "postgres_changes" -> { ok = true; ring() }
+            event == "postgres_changes" -> {
+                ok = true
+                ring(payload?.optJSONObject("data")?.optJSONObject("record"))
+            }
         }
     }
 
-    private fun ring() {
-        main.removeCallbacks(fire)
-        main.postDelayed(fire, DEBOUNCE_MS)
+    private fun ring(row: JSONObject?) {
+        wants.firstEntry()?.value?.onRow?.invoke(row)
     }
 
     private fun drop(socket: WebSocket) {

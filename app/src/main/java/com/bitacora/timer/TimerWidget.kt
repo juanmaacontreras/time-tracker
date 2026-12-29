@@ -48,11 +48,11 @@ class TimerWidget : AppWidgetProvider() {
 
     // Sincroniza fuera del hilo principal y solo redibuja si el sync trajo cambios
     // reales: así no se re-infla el cronómetro en vivo sin motivo (el "flash").
-    private fun syncInBackground(context: Context) {
+    private fun syncInBackground(context: Context, mine: Boolean = false) {
         val pending = goAsync()
         Thread {
             try {
-                if (Sync.syncProfile(context)) Surfaces.refresh(context)
+                Surfaces.refreshIfStale(context, if (mine) Sync.syncMine(context) else Sync.syncProfile(context))
             } finally { pending.finish() }
         }.start()
     }
@@ -63,11 +63,12 @@ class TimerWidget : AppWidgetProvider() {
     // Antes la red iba ANTES de mutar, así que cada toque en Pausar/Parar esperaba un
     // round-trip completo (hasta 12s de timeout) para recién ahí aplicar el cambio.
     // Invertir el orden es seguro porque toda mutación sella runChangedAt = now(), así
-    // que en el merge posterior le gana a cualquier estado remoto más viejo.
+    // que en el merge posterior le gana a cualquier estado remoto más viejo. Y si acá se
+    // estaba mirando un estado viejo (el aviso no llegó), lo acomoda RunMerge.
     private fun applyThenSync(context: Context, mutate: () -> Unit) {
         mutate()
         Surfaces.refresh(context)
-        syncInBackground(context)
+        syncInBackground(context, mine = true)
     }
 
     companion object {

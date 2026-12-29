@@ -30,7 +30,7 @@ class ResumenWidget : AppWidgetProvider() {
         val pending = goAsync()
         Thread {
             try {
-                if (Sync.syncProfile(context)) Surfaces.refresh(context)
+                Surfaces.refreshIfStale(context, Sync.syncProfile(context))
             } finally { pending.finish() }
         }.start()
     }

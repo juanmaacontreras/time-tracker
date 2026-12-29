@@ -14,7 +14,8 @@
   octubre de 2026 el bucket más grande pesa ~44 KB (186 sesiones), así que bajarlo
   entero cuesta poco y la latencia la dominaba el sondeo de la web, que Realtime ya
   resolvió. Conviene retomarlo si un bucket pasa de unos cientos de KB: tablas por
-  entidad, subida de solo lo cambiado y bajada por "cambios desde".
+  entidad, subida de solo lo cambiado y bajada por "cambios desde". En diciembre de 2026
+  pesa ~137 KB (636 sesiones) y sigue sin hacer falta: el cambio llega en menos de 1 s.
 - **Widget/notificación no siguen el tema del perfil** — decisión consciente, pero
   si el usuario lo pide hay que revisar esos tres archivos.
 - **`supabase/trigger.sql` está commiteado con el placeholder** `PONER_ACA_EL_PUSH_SECRET`.

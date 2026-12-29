@@ -43,7 +43,7 @@ jobs:
         run: echo "vcode=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Tests compartidos de sync (web)
-        run: node tests/web.test.js
+        run: node tests/web.test.js && node tests/devices.test.js
 
       # testDebugUnitTest primero: si la lógica de sync deja de coincidir con los casos
       # compartidos con la web (tests/fixtures), no se publica nada.

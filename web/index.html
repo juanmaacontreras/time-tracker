@@ -568,6 +568,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID()
 const Store = {
   _root: null,
   _rootProfile: null,
+  _merged: null,  // el dataset en memoria que ya incluye la última fila vista (ver pushNow)
 
   // ---- perfil activo (local, por dispositivo) ----
   hasChosenProfile() { return localStorage.getItem("bitacora_profile") != null; },
@@ -760,14 +761,14 @@ const Store = {
     o.sessions.forEach(s => { if (s.actId === id) { s.deleted = true; s.updatedAt = now(); } });
     if (o.runActId === id) {
       o.runActId = ""; o.runStart = 0; o.runPaused = false; o.runPausedAt = 0;
-      o.runPausedAccum = 0; o.runChangedAt = now();
+      o.runPausedAccum = 0; this._stampRun(o);
     }
     this.write(o);
   },
   setArchived(id, val) {
     const o = this.root();
     o.activities.forEach(a => { if (a.id === id) { a.archived = val; a.updatedAt = now(); } });
-    if (val && o.runActId === id) { this._stopInternal(o); o.runChangedAt = now(); }
+    if (val && o.runActId === id) { this._stopInternal(o); this._stampRun(o); }
     this.write(o);
   },
   archiveActivity(id) { this.setArchived(id, true); },
@@ -782,6 +783,10 @@ const Store = {
     const end = o.runPaused ? o.runPausedAt : now();
     return Math.max(0, end - o.runStart - o.runPausedAccum);
   },
+  // Sello de una mutación del cronómetro. Nunca queda por debajo del estado sobre el que
+  // se hizo: con el reloj de este dispositivo atrasado respecto del que arrancó, un
+  // "parar" quedaba con un sello más viejo y la fusión lo descartaba.
+  _stampRun(o) { o.runChangedAt = Math.max(now(), (o.runChangedAt || 0) + 1); },
   // Tocar la activa (corriendo o pausada) la para. Pausar/resumir es aparte.
   toggle(actId) {
     const o = this.root();
@@ -792,21 +797,23 @@ const Store = {
       o.runActId = actId; o.runStart = now();
       o.runPaused = false; o.runPausedAt = 0; o.runPausedAccum = 0;
     }
-    o.runChangedAt = now();
+    this._stampRun(o);
     this.write(o);
   },
   pause() {
     const o = this.root();
-    if (o.runActId && !o.runPaused) { o.runPaused = true; o.runPausedAt = now(); o.runChangedAt = now(); this.write(o); }
+    if (o.runActId && !o.runPaused) { o.runPaused = true; o.runPausedAt = now(); this._stampRun(o); this.write(o); }
   },
   resume() {
     const o = this.root();
     if (o.runActId && o.runPaused) {
       if (o.runPausedAt > 0) o.runPausedAccum += now() - o.runPausedAt;
-      o.runPaused = false; o.runPausedAt = 0; o.runChangedAt = now(); this.write(o);
+      o.runPaused = false; o.runPausedAt = 0; this._stampRun(o); this.write(o);
     }
   },
-  stop() { const o = this.root(); this._stopInternal(o); o.runChangedAt = now(); this.write(o); },
+  // Sin nada corriendo no hace nada: sellar igual le ganaría a lo que otro dispositivo
+  // acaba de arrancar y se lo borraría.
+  stop() { const o = this.root(); if (!o.runActId) return; this._stopInternal(o); this._stampRun(o); this.write(o); },
   _stopInternal(o) {
     const cur = o.runActId, start = o.runStart;
     if (cur && start > 0) {
@@ -965,6 +972,7 @@ const Store = {
     if (this.currentProfileId() !== pid) return null;
     const o = this.root();
     const r = remote || {};
+    const mine = this._payload(o).run;
     let changed = mergeList(o.activities, r.activities);
     changed = mergeList(o.sessions, r.sessions) || changed;
     // Un merge puede traer categorías con un nombre que ya existía acá: misma limpieza.
@@ -978,14 +986,97 @@ const Store = {
       o.runPausedAccum = rr.pausedAccum || 0; o.runChangedAt = remoteRunAt;
       changed = true;
     }
+    changed = settleRuns(o, mine, rr) || changed;
     // Lo de Atril entra después de lo remoto: así ve las sesiones a mano de los otros dispositivos.
     changed = AtrilImport.fold(o, atril, pid) || changed;
     if (changed) this.write(o);
+    this._merged = o;
     const behind = isBehind(r.activities, o.activities) || isBehind(r.sessions, o.sessions) ||
       isBehind(r.categories, o.categories) || (o.runChangedAt || 0) > remoteRunAt;
     return { changed, upload: behind ? this._payload(o) : null };
   }
 };
+
+/* Un arranque del cronómetro (misma actividad, mismo instante) es UNA sesión, aunque lo
+   hayan parado o pausado dos dispositivos. Espejo de RunMerge.settle en Kotlin.
+
+   Hace falta porque el aviso entre dispositivos puede perderse: la compu paraba a los 5
+   minutos, la notificación del celu seguía corriendo, y pararla ahí a los 10 guardaba una
+   segunda sesión de 10; pausarla revivía un cronómetro ya terminado. "Gana el cambio más
+   nuevo" no alcanza cuando el más nuevo se hizo mirando un estado viejo.
+
+   mine y theirs son los dos cronómetros antes de fusionar (forma de payload().run); o ya
+   tiene al ganador. Pura, determinística e idempotente: todos los dispositivos llegan a lo
+   mismo, y una segunda pasada no cambia nada. Devuelve true si cambió algo. */
+const SAME_INSTANT_MS = 50;  // dos now() seguidos de una misma acción, nunca dos toques
+function settleRuns(o, mine, theirs) {
+  const none = { actId: "", start: 0, paused: false, pausedAt: 0, pausedAccum: 0, changedAt: 0 };
+  const a = Object.assign({}, none, mine), b = Object.assign({}, none, theirs);
+  const won = b.changedAt > a.changedAt ? b : a, lost = won === a ? b : a;
+  const same = (x, y) => x.actId === y.actId && x.start === y.start;
+  const started = r => !!r.actId && r.start > 0;
+  let changed = false;
+
+  // 1. Se paró sin saber de una pausa hecha en el otro lado: ese rato no cuenta. El que
+  //    paró sabía de updatedAt - end de pausa; si supiera de la otra, sería más.
+  for (const r of [a, b]) {
+    if (!started(r)) continue;
+    for (const s of o.sessions) {
+      if (s.deleted || !same(s, r) || s.updatedAt < r.changedAt) continue;
+      if (s.updatedAt - s.end > r.pausedAccum + SAME_INSTANT_MS) continue;
+      const end = (r.paused ? r.pausedAt : s.updatedAt) - r.pausedAccum;
+      if (end > s.start && end < s.end - SAME_INSTANT_MS) { s.end = end; s.updatedAt++; changed = true; }
+    }
+  }
+
+  // 2. Una sola sesión por arranque: queda la más corta, que es la del que paró primero
+  //    (a igual fin, la de menor id). Si esa la borró el usuario, las otras se van con ella.
+  const first = {};
+  for (const s of o.sessions) {
+    if (s.id.startsWith("atril-")) continue;
+    const k = s.actId + "|" + s.start, f = first[k];
+    if (!f || s.end < f.end || (s.end === f.end && s.id < f.id)) first[k] = s;
+  }
+  for (const s of o.sessions) {
+    if (s.deleted || s.id.startsWith("atril-") || first[s.actId + "|" + s.start] === s) continue;
+    s.deleted = true; s.updatedAt = (s.updatedAt || 0) + 1; changed = true;
+  }
+
+  // 3. Qué queda corriendo. Un arranque que ya tiene su sesión terminó, y no revive.
+  const alive = r => started(r) && !first[r.actId + "|" + r.start];
+  const known = r => o.activities.some(x => x.id === r.actId && !x.deleted);
+  let run = won;
+  if (started(won) && !alive(won)) {
+    run = alive(lost) ? lost : none;
+  } else if (!started(won) && alive(lost)) {
+    // El "parar" más nuevo era de OTRO arranque, anterior: la notificación vieja no corta
+    // lo que se arrancó después en otro dispositivo.
+    if (known(lost) && o.sessions.some(s => Math.abs(s.updatedAt - won.changedAt) <= SAME_INSTANT_MS && s.start < lost.start &&
+        !s.id.startsWith("atril-"))) run = lost;
+  } else if (started(won) && same(won, lost) && won.paused && lost.pausedAccum >= won.pausedAccum) {
+    // Se pausó sin saber de una pausa anterior del otro lado: vale la primera.
+    const pausedAt = lost.paused ? Math.min(won.pausedAt, lost.pausedAt) : won.pausedAt;
+    if (pausedAt !== won.pausedAt || lost.pausedAccum !== won.pausedAccum) {
+      run = Object.assign({}, won, { pausedAt, pausedAccum: lost.pausedAccum });
+    }
+  } else if (started(won) && alive(lost) && !same(won, lost)) {
+    // Se arrancó otra cosa sin saber que esto corría: se corta ahí y se guarda, en vez de
+    // perder el rato. El id sale del arranque, así todos guardan la misma.
+    const real = (lost.paused ? Math.min(lost.pausedAt, won.start) : won.start) - lost.start - lost.pausedAccum;
+    if (known(lost) && real >= 1000) {
+      o.sessions.push({ id: "run-" + lost.actId + "-" + lost.start, actId: lost.actId, start: lost.start,
+        end: lost.start + real, updatedAt: won.changedAt, deleted: false });
+      changed = true;
+    }
+  }
+  if (run !== won) {
+    o.runActId = run.actId; o.runStart = run.start; o.runPaused = !!run.paused;
+    o.runPausedAt = run.pausedAt; o.runPausedAccum = run.pausedAccum;
+    o.runChangedAt = won.changedAt + 1;
+    changed = true;
+  }
+  return changed;
+}
 
 // Fusión "gana el updatedAt más nuevo" (espejo de Merge.list en Kotlin). Muta local y
 // devuelve true si cambió.
@@ -1123,78 +1214,120 @@ function authHeaders(extra) {
   if (CFG.key.startsWith("eyJ")) h["Authorization"] = "Bearer " + CFG.key;
   return Object.assign(h, extra || {});
 }
-// null = el bucket todavía no existe. Cualquier error lanza: si la bajada falla no se
-// sube nada, porque subir a ciegas pisaría lo que subieron otros dispositivos.
+// La fila { data, at }, o null = el bucket todavía no existe. Cualquier error lanza: si la
+// bajada falla no se sube nada, porque subir a ciegas pisaría lo que subieron los otros.
 async function pull(userKey) {
-  const url = `${CFG.url}/rest/v1/buckets?user_key=eq.${encodeURIComponent(userKey)}&select=data`;
+  const url = `${CFG.url}/rest/v1/buckets?user_key=eq.${encodeURIComponent(userKey)}&select=data,updated_at`;
   const r = await fetch(url, { headers: authHeaders({ Accept: "application/json" }) });
   if (!r.ok) throw new Error("pull " + r.status);
   const arr = await r.json();
-  return arr.length ? arr[0].data : null;
+  return arr.length ? { data: arr[0].data, at: arr[0].updated_at } : null;
 }
-async function push(userKey, data) {
-  const url = `${CFG.url}/rest/v1/buckets?on_conflict=user_key`;
-  const body = [{ user_key: userKey, data, updated_at: now() }];
+// Escribe SOLO si la fila sigue siendo la que se bajó (at: su updated_at; null = no
+// existía). Bajar, fusionar y subir son tres pasos: antes, si otro dispositivo escribía en
+// el medio, la subida le borraba el cambio hasta que ese dispositivo volviera a subirlo — y
+// un celu dormido podía tardar una hora. Devuelve false si alguien escribió antes: hay que
+// volver a bajar y fusionar.
+async function push(userKey, data, at) {
+  const row = { data, updated_at: Math.max(now(), (at || 0) + 1) };
+  const fresh = at == null;
+  const url = `${CFG.url}/rest/v1/buckets?` + (fresh ? "on_conflict=user_key"
+    : `user_key=eq.${encodeURIComponent(userKey)}&updated_at=eq.${at}`) + "&select=updated_at";
   const r = await fetch(url, {
-    method: "POST",
-    headers: authHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" }),
-    body: JSON.stringify(body)
+    method: fresh ? "POST" : "PATCH",
+    headers: authHeaders({ "Content-Type": "application/json",
+      "Prefer": (fresh ? "resolution=ignore-duplicates," : "") + "return=representation" }),
+    body: JSON.stringify(fresh ? [Object.assign({ user_key: userKey }, row)] : row)
   });
   if (!r.ok) throw new Error("push " + r.status);
+  if (!(await r.json()).length) return false;
+  seenAt[userKey] = row.updated_at;
+  return true;
 }
 function setSync(state) { const d = document.getElementById("syncDot"); d.className = "dot-sync " + state; }
+const seenAt = {};  // updated_at de la última fila de cada bucket ya fusionada acá
 // Bajar → fusionar → subir SOLO si el remoto quedó atrás. Nunca subir sin necesidad es
 // la regla más importante: cada escritura dispara el push que despierta a los teléfonos.
 // Devuelve true si algo local cambió.
 async function syncBucket(userKey, mergeFn) {
-  const result = await mergeFn(await pull(userKey));
-  if (!result) return false;
-  if (result.upload) await push(userKey, result.upload);
-  return result.changed;
+  let changed = false;
+  for (let i = 0; i < 5; i++) {
+    const row = await pull(userKey);
+    const result = await mergeFn(row && row.data);
+    if (!result) return changed;
+    changed = changed || result.changed;
+    if (row) seenAt[userKey] = row.at;
+    if (!result.upload || await push(userKey, result.upload, row ? row.at : null)) return changed;
+  }
+  throw new Error("push: la fila no deja de cambiar");
+}
+// Atajo para una acción del usuario: si la fila sigue siendo la última que se fusionó acá,
+// se escribe directo, sin bajarla antes, y el cambio sale en una ida y vuelta en vez de dos.
+// _merged === _root es la red: con un dataset recién leído del disco (otra pestaña, datos
+// del navegador borrados) no hay garantía de que incluya la fila, y va por el camino largo.
+async function pushNow(pid) {
+  const key = bucketKey(pid), o = Store.root();
+  if (Store._merged !== o || seenAt[key] == null) return false;
+  return push(key, Store._payload(o), seenAt[key]);
 }
 const syncIndex = () => syncBucket(INDEX_KEY, r => ProfileStore.merge(r));
-// afterLocalChange: lo pide una acción del usuario. Si llega con otro sync en curso, se
-// encadena uno más al terminar, en vez de perderlo y esperar al próximo ciclo de 10 s
-// para que el cambio salga. Los pedidos sin cambio local (ciclo, foco) sí se descartan.
+// again: no se puede perder (una acción del usuario, un aviso de Live). Si llega con otro
+// sync en curso, se encadena uno más al terminar. Antes solo lo hacían las acciones: un
+// aviso que llegaba en el medio se descartaba y el cambio aparecía hasta 60 s después.
+// Los pedidos del ciclo y del foco sí se descartan.
+// mine: hay un cambio local del perfil para subir (ver pushNow).
 let syncAgain = false;
-let lastSyncAt = 0;
-async function sync(afterLocalChange = false) {
-  if (syncing) { if (afterLocalChange) syncAgain = true; return; }
+let lastSyncAt = 0, syncFailed = false;
+async function sync(again = false, mine = false) {
+  if (syncing) { if (again) syncAgain = true; return; }
   syncing = true; syncAgain = false; lastSyncAt = Date.now(); setSync("sync");
   Live.watch([INDEX_KEY, bucketKey(Store.currentProfileId()), ATRIL_KEY]);
   try {
     // El perfil se fija UNA vez, antes de bajar: si el usuario cambia de perfil mientras
     // tanto, Store.merge lo detecta y descarta el ciclo (no mezcla datos de dos perfiles).
     const pid = Store.currentProfileId();
+    if (mine && await pushNow(pid)) { syncFailed = false; setSync("ok"); return; }
     // Las tres bajadas salen a la vez (índice, bandeja de Atril, bucket del perfil): en
     // fila, el cambio del cronómetro — lo que los demás dispositivos esperan — salía o se
     // veía recién después de las otras dos. La fusión del perfil espera a su bucket y a
     // la bandeja, así que tarda lo que la más lenta y no la suma.
     // La bandeja de Atril es opcional: si no existe o falla la bajada, se sigue sin ella.
-    const atril = pull(ATRIL_KEY).catch(() => null);
+    const atril = pull(ATRIL_KEY).then(r => r && r.data).catch(() => null);
     // allSettled: el ciclo termina cuando terminaron los dos, aunque uno falle.
     const done = await Promise.allSettled([
       syncIndex(),
       syncBucket(bucketKey(pid), async r => Store.merge(pid, r, await atril)),
     ]);
     const failed = done.find(d => d.status === "rejected");
+    // Solo se redibuja si llegó algo: este ciclo corre cada 10 s. Antes de mirar si uno
+    // falló: lo que trajo el otro ya está guardado y hay que mostrarlo.
+    if (done.some(d => d.value)) onRemoteChange();
     if (failed) throw failed.reason;
-    const [indexChanged, dataChanged] = done.map(d => d.value);
-    setSync("ok");
-    // Solo se redibuja si llegó algo: este ciclo corre cada 10 s.
-    if (indexChanged || dataChanged) onRemoteChange();
-  } catch (e) { setSync("err"); }
+    syncFailed = false; setSync("ok");
+  } catch (e) { syncFailed = true; setSync("err"); }
   finally {
     syncing = false;
     if (syncAgain) sync(true);
   }
 }
+// La fila que trae un aviso de Live se fusiona ahí mismo, sin salir a bajarla: el cambio
+// se ve apenas llega. Devuelve true si con eso alcanzó. Fusionar una fila vieja o repetida
+// no cambia nada, así que el orden en que lleguen no importa.
+function takeRow(row) {
+  const pid = Store.currentProfileId();
+  if (!row || row.user_key !== bucketKey(pid) || !row.data || typeof row.data !== "object") return false;
+  const result = Store.merge(pid, row.data);
+  if (!result) return false;
+  seenAt[row.user_key] = Math.max(seenAt[row.user_key] || 0, Number(row.updated_at) || 0);
+  if (result.changed) onRemoteChange();
+  return !result.upload;
+}
 
 /* ====================== LIVE (Supabase Realtime) ======================
    Conexión abierta con el servidor: avisa apenas cambia el bucket del perfil activo (o
-   el índice de perfiles, o la bandeja de Atril), y entonces se corre sync(). Es el equivalente web del push
-   de la app: un "timbre" sin datos — el aviso trae la fila entera, pero se ignora y se
-   va a buscar por el camino normal, que ya sabe fusionar y descartar lo de otro perfil.
+   el índice de perfiles, o la bandeja de Atril). Es el equivalente web del push de la app.
+   El aviso trae la fila entera: la del perfil activo se fusiona directo (takeRow); con
+   cualquier otra, o si no vino, se corre sync().
 
    Cliente mínimo del protocolo Phoenix (vsn 2.0.0: cada mensaje es un array
    [join_ref, ref, topic, event, payload]) en vez de supabase-js: son ~200 KB para usar
@@ -1203,7 +1336,7 @@ async function sync(afterLocalChange = false) {
    Live.ok queda en false y el ciclo de sondeo sigue a 10 s como siempre. */
 const Live = {
   ok: false,
-  _ws: null, _keys: "", _ref: 0, _topic: "", _hb: null, _retry: 0, _debounce: null,
+  _ws: null, _keys: "", _ref: 0, _topic: "", _hb: null, _retry: 0, _unanswered: false,
   watch(keys) {
     const k = keys.join("|");
     if (k === this._keys && this._ws) return;
@@ -1227,10 +1360,19 @@ const Live = {
       // reintentar cada 1 s para siempre.
       this._join();
       clearInterval(this._hb);
-      this._hb = setInterval(() => this._send(null, "phoenix", "heartbeat", {}), 25000);
+      this._unanswered = false;
+      this._hb = setInterval(() => {
+        // El latido anterior quedó sin respuesta: la conexión está muerta aunque el
+        // navegador todavía la muestre abierta (la compu durmió, cambió la red). Sin esto
+        // seguía "conectada" varios minutos, sin avisos y sondeando cada 60 s.
+        if (this._unanswered) return this.restart();
+        this._unanswered = true;
+        this._send(null, "phoenix", "heartbeat", {});
+      }, 25000);
     };
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+      this._unanswered = false;
       const [, , topic, event, payload] = m;
       if (topic !== this._topic) return;
       // Un rechazo de la suscripción cierra el socket para que onclose reintente con
@@ -1244,12 +1386,11 @@ const Live = {
         // había conexión no va a llegar como aviso.
         const wasOk = this.ok;
         this.ok = true; this._retry = 0;
-        if (!wasOk) sync();
+        if (!wasOk) sync(true);
       }
       else if (event === "postgres_changes") {
         this.ok = true;
-        clearTimeout(this._debounce);
-        this._debounce = setTimeout(() => sync(), 150);
+        if (!takeRow(payload && payload.data && payload.data.record)) sync(true);
       }
     };
     ws.onclose = () => {
@@ -1259,6 +1400,12 @@ const Live = {
       const wait = Math.min(60000, 1000 * 2 ** this._retry++);
       setTimeout(() => { if (this._ws === ws) this._connect(); }, wait);
     };
+  },
+  // Conexión nueva ya, sin esperar a que el navegador note que la anterior murió.
+  restart() {
+    this.ok = false; this._retry = 0;
+    clearInterval(this._hb);
+    if (this._keys) this._connect();
   },
   _join() {
     if (this._topic) this._send(null, this._topic, "phx_leave", {});
@@ -2230,7 +2377,7 @@ function openProfileEdit(p) {
     const name = nameIn.value.trim(); if (name) ProfileStore.rename(p.id, name);
     ProfileStore.setTheme(p.id, pickedTheme);
     closeModal();
-    applyProfileChrome(); render(); sync();
+    applyProfileChrome(); render(); sync(true);
   } }, "Guardar"));
   d.append(btns);
   showModal(d);
@@ -2248,7 +2395,7 @@ function confirmDeleteProfile(p) {
         if (input.value.trim().toLowerCase() !== "borrar") { input.classList.add("bad"); input.focus(); return; }
         const wasCurrent = Store.currentProfileId() === p.id;
         ProfileStore.del(p.id);
-        sync();
+        sync(true);
         if (wasCurrent) selectProfile("default");
         else { closeModal(); openProfileSheet(); }
       } }, "Borrar")));
@@ -2264,7 +2411,7 @@ function afterMutation() {
   render();
   // sube el cambio local enseguida; el pull+merge periódico trae lo de otros dispositivos.
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => sync(true), 50);
+  pushTimer = setTimeout(() => sync(true, true), 50);
 }
 
 /* Tab switching */
@@ -2345,9 +2492,16 @@ document.addEventListener("keydown", (e) => {
    Sondear es barato: son GET, y leer no dispara el trigger de Postgres. Lo que había
    que evitar eran las ESCRITURAS innecesarias, y de eso se encarga syncBucket: solo
    sube si el remoto quedó atrás (isBehind). */
+let lastTick = Date.now();
 setInterval(() => {
-  if (Date.now() - lastSyncAt >= (Live.ok ? 60000 : 10000) - 500) sync();
+  // Un hueco entre dos vueltas, con la ventana a la vista: la compu durmió. La conexión de
+  // antes ya no sirve.
+  const slept = Date.now() - lastTick > 30000 && !document.hidden;
+  lastTick = Date.now();
+  if (slept) { Live.restart(); sync(); }
+  else if (Date.now() - lastSyncAt >= (Live.ok && !syncFailed ? 60000 : 10000) - 500) sync();
 }, 10000);
+window.addEventListener("online", () => { Live.restart(); sync(true); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
 window.addEventListener("focus", () => sync());
 // Otra pestaña (o la ventana instalada) escribió en localStorage: el cache en memoria de

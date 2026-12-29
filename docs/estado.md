@@ -7,6 +7,11 @@
 Confirmado funcionando en dispositivo real:
 
 - ✅ Cronómetro con pausa/resumen, widgets, notificación, sync, export CSV.
+- ⏳ **Cronómetro en tiempo real y sin sesiones de más** (2026-12-29, app + web, pedido por el
+  usuario): ver "Un arranque del cronómetro es UNA sesión" y `RunService` en
+  `docs/gotchas.md`. Probado con la web y la app en un emulador contra el servidor real (con
+  una clave aparte), sin confirmar en sus dispositivos: ahí manda además lo que Xiaomi le
+  permita a la app en segundo plano.
 - ✅ Perfiles multi-usuario sincronizados (app + web), con borrado que exige escribir
   "borrar".
 - ✅ 5 temas de color por perfil (app + web).

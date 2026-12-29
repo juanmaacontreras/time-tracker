@@ -31,13 +31,13 @@ class PushService : FirebaseMessagingService() {
 
         // Presupuesto de tiempo: el sistema da del orden de 10 segundos antes de poder
         // matar el proceso, por eso este camino usa un timeout más corto que el normal
-        // de 12s. Si igual no llega, no se pierde nada: el SyncWorker lo levanta más
-        // tarde — el push es best-effort por diseño y nunca es la única vía.
+        // de 12s. Si igual no llega, queda pendiente para apenas haya conexión
+        // (SyncWorker.soon) — el push es best-effort por diseño y nunca es la única vía.
         //
         // Solo se redibuja si llegó algo nuevo. El push también le llega al dispositivo
         // que hizo la escritura (el servidor no sabe quién fue), y en ese caso no hay
         // nada que cambiar.
-        if (Sync.syncProfile(ctx, PUSH_TIMEOUT_MS)) Surfaces.refresh(ctx)
+        Surfaces.refreshIfStale(ctx, Sync.syncProfile(ctx, PUSH_TIMEOUT_MS))
     }
 
     companion object {

@@ -3,6 +3,7 @@ package com.bitacora.timer
 import android.app.ActivityManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.os.Build
 import android.os.PowerManager
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -56,8 +57,11 @@ class PushService : FirebaseMessagingService() {
         .put("got", got).put("late", got - m.sentTime).put("shown", shown - got).put("synced", System.currentTimeMillis() - got)
         .put("high", m.priority == RemoteMessage.PRIORITY_HIGH).put("wasHigh", m.originalPriority == RemoteMessage.PRIORITY_HIGH)
         .put("free", ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName))
-        .put("limited", ctx.getSystemService(ActivityManager::class.java).isBackgroundRestricted)
-        .put("bucket", ctx.getSystemService(UsageStatsManager::class.java).appStandbyBucket)
+        .apply {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return@apply
+            put("limited", ctx.getSystemService(ActivityManager::class.java).isBackgroundRestricted)
+            put("bucket", ctx.getSystemService(UsageStatsManager::class.java).appStandbyBucket)
+        }
 
     companion object {
         private const val PUSH_TIMEOUT_MS = 7000

@@ -55,6 +55,8 @@ object Store {
     // volvía a leer SharedPreferences y a parsear TODO el historial desde cero.
     @Volatile private var cachedRoot: JSONObject? = null
     @Volatile private var cachedProfile: String? = null
+    // El dataset en memoria que ya incluye la última fila vista del servidor (ver mergedPayload).
+    private var mergedRoot: JSONObject? = null
 
     // Sube en cada escritura del dataset. La UI lo mira para redibujar ante CUALQUIER
     // cambio, no solo los del cronómetro: un push que trae una actividad renombrada
@@ -354,7 +356,7 @@ object Store {
         if (obj.optString("runActId", "") == id) {
             obj.put("runActId", "").put("runStart", 0L)
                 .put("runPaused", false).put("runPausedAt", 0L).put("runPausedAccum", 0L)
-                .put("runChangedAt", now())
+            stampRun(obj)
         }
         write(ctx, obj)
     }
@@ -378,7 +380,7 @@ object Store {
         // Si se archiva la que está corriendo, se corta (sin borrar su historial).
         if (value && obj.optString("runActId", "") == id) {
             stopInternal(obj)
-            obj.put("runChangedAt", now())
+            stampRun(obj)
         }
         write(ctx, obj)
     }
@@ -429,7 +431,7 @@ object Store {
             obj.put("runActId", actId).put("runStart", now())
                 .put("runPaused", false).put("runPausedAt", 0L).put("runPausedAccum", 0L)
         }
-        obj.put("runChangedAt", now())
+        stampRun(obj)
         write(ctx, obj)
     }
 
@@ -438,7 +440,7 @@ object Store {
         val obj = root(ctx)
         if (obj.optString("runActId", "").isNotEmpty() && !obj.optBoolean("runPaused", false)) {
             pauseInternal(obj)
-            obj.put("runChangedAt", now())
+            stampRun(obj)
             write(ctx, obj)
         }
     }
@@ -448,7 +450,7 @@ object Store {
         val obj = root(ctx)
         if (obj.optString("runActId", "").isNotEmpty() && obj.optBoolean("runPaused", false)) {
             resumeInternal(obj)
-            obj.put("runChangedAt", now())
+            stampRun(obj)
             write(ctx, obj)
         }
     }
@@ -456,9 +458,19 @@ object Store {
     @Synchronized
     fun stop(ctx: Context) {
         val obj = root(ctx)
+        // Sin nada corriendo no hace nada: sellar igual le ganaría a lo que otro dispositivo
+        // acaba de arrancar y se lo borraría.
+        if (obj.optString("runActId", "").isEmpty()) return
         stopInternal(obj)
-        obj.put("runChangedAt", now())
+        stampRun(obj)
         write(ctx, obj)
+    }
+
+    // Sello de una mutación del cronómetro. Nunca queda por debajo del estado sobre el que
+    // se hizo: con el reloj de este dispositivo atrasado respecto del que arrancó, un
+    // "parar" quedaba con un sello más viejo y la fusión lo descartaba.
+    private fun stampRun(obj: JSONObject) {
+        obj.put("runChangedAt", maxOf(now(), obj.optLong("runChangedAt", 0L) + 1))
     }
 
     private fun pauseInternal(obj: JSONObject) {
@@ -808,7 +820,20 @@ object Store {
         // cambió de verdad: antes cada sync escribía igual, y la pantalla abierta, la
         // notificación y los widgets se reconstruían en cada ciclo sin motivo.
         if (changed) write(ctx, obj)
+        mergedRoot = obj
         return MergeResult(changed, if (remoteBehind(obj, remote)) payload(obj) else null)
+    }
+
+    /**
+     * Lo que hay que subir si el dataset en memoria ya incluye la última fila vista, o null
+     * si no hay garantía de eso (recién leído del disco, otro perfil): subirlo sin fusionar
+     * antes podría pisar historial.
+     */
+    @Synchronized
+    fun mergedPayload(ctx: Context, profileId: String): JSONObject? {
+        if (currentProfileId(ctx) != profileId) return null
+        val obj = root(ctx)
+        return if (obj === mergedRoot) payload(obj) else null
     }
 
     /**
@@ -816,6 +841,7 @@ object Store {
      * prueban los tests compartidos con la web (tests/fixtures). Devuelve true si obj cambió.
      */
     internal fun mergeData(obj: JSONObject, remote: JSONObject?): Boolean {
+        val mine = Run.of(obj)
         var changed = Merge.list(obj.getJSONArray("activities"), remote?.optJSONArray("activities"))
         changed = Merge.list(obj.getJSONArray("sessions"), remote?.optJSONArray("sessions")) || changed
         // Un merge puede traer categorías con un nombre que ya existía acá (creadas en
@@ -826,17 +852,9 @@ object Store {
         }
         // El estado "corriendo" cruza entre dispositivos: gana el cambio más nuevo.
         // El bloque run se reemplaza entero, nunca campo por campo.
-        val rr = remote?.optJSONObject("run")
-        val remoteRunAt = rr?.optLong("changedAt", 0L) ?: 0L
-        if (rr != null && remoteRunAt > obj.optLong("runChangedAt", 0L)) {
-            obj.put("runActId", rr.optString("actId", ""))
-            obj.put("runStart", rr.optLong("start", 0L))
-            obj.put("runPaused", rr.optBoolean("paused", false))
-            obj.put("runPausedAt", rr.optLong("pausedAt", 0L))
-            obj.put("runPausedAccum", rr.optLong("pausedAccum", 0L))
-            obj.put("runChangedAt", remoteRunAt)
-            changed = true
-        }
+        val theirs = Run.remote(remote?.optJSONObject("run"))
+        if (theirs.changedAt > mine.changedAt) { theirs.into(obj); changed = true }
+        changed = RunMerge.settle(obj, mine, theirs) || changed
         return changed
     }
 

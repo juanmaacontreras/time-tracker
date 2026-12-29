@@ -77,7 +77,8 @@
   local tiene alguna entrada que el remoto no tiene o tiene más vieja. Reemplazó a un
   `lastPushed` en memoria, que se perdía al reiniciar el proceso y no detectaba cuando
   otro dispositivo pisaba la fila con una versión sin lo nuestro. Todo camino de
-  escritura pasa por `Sync.syncBucket` / `syncBucket` en la web. **Leer no dispara
+  escritura pasa por `Sync.syncBucket` / `syncBucket` en la web (o por el atajo
+  `syncMine` / `pushNow`, ver "Subir solo sobre la fila que se conoce"). **Leer no dispara
   nada**: sondear seguido es barato, lo caro es escribir de más.
 - **Si la bajada falla, no se sube.** `pull` lanza ante cualquier error HTTP en vez de
   devolver null ("no existe"); antes un 5xx al bajar terminaba en una subida que pisaba
@@ -115,9 +116,8 @@
   confirmarse se sincroniza una vez, por lo que cambió sin conexión.
 - **Latencias medidas (2026-10-19):** escritura de un dispositivo → aviso Realtime en
   0,2-1 s. Celu → web abierta: ~1 s. Web → celu con la app cerrada: 3-4 s, el camino
-  trigger → `pg_net` → Edge Function → FCM → pull. Ese tramo no baja mucho más con la app
-  en segundo plano: Android no deja sostener un socket ahí, por eso `Live.kt` existe solo
-  con la app en pantalla y el push sigue siendo la vía para widget y notificación.
+  trigger → `pg_net` → Edge Function → FCM → pull. Con la app cerrada y nada corriendo sigue
+  siendo la única vía. Con el cronómetro corriendo, desde diciembre, está `RunService`.
 - **Redibujar solo si el sync trajo cambios.** Mismo motivo, versión local: `render()`
   reconstruye la lista, la notificación y los dos widgets, y refrescar el widget
   reaplica `setChronometer` sobre un cronómetro en vivo (el "flash del número
@@ -158,3 +158,41 @@
   redibuja `MainActivity`. El ticker de 1 s compara `stateSig()`, que incluye ese
   contador (sube en cada `Store.write`), así que una actividad renombrada en otro
   dispositivo aparece en ~1 s en vez de esperar el ciclo de 60 s.
+- **Un arranque del cronómetro es UNA sesión (2026-12-29).** La compu paraba a los 5
+  minutos, el aviso no llegaba al celu, su notificación seguía corriendo y pararla ahí a los
+  10 guardaba una segunda sesión de 10 (con otro id, así que la fusión no la veía como la
+  misma); pausarla revivía un cronómetro ya terminado. "Gana el sello más nuevo" no alcanza
+  cuando lo más nuevo se hizo mirando un estado viejo. Lo resuelve la fusión:
+  `RunMerge.settle` / `settleRuns`, sobre la identidad (`actId`, `start`). Queda la sesión
+  más corta; una pausa que el otro no conocía se descuenta; parar desde una notificación
+  vieja no corta lo que se arrancó después; y arrancar otra cosa sin saber que algo corría
+  guarda ese rato. Por eso **el `start` de una sesión no se puede reescribir**: es lo que
+  dice que dos sesiones son la misma.
+- **Subir solo sobre la fila que se conoce.** Bajar → fusionar → subir son tres pasos, y un
+  upsert ciego borraba lo que otro dispositivo escribía en el medio hasta que ese lo
+  volviera a subir. Ahora la subida es un `PATCH … &updated_at=eq.<el de la fila bajada>`:
+  si no toca ninguna fila, alguien escribió antes y se repite el ciclo. `updated_at` es la
+  versión de la fila y siempre crece (`max(now, anterior + 1)`). De yapa, si la fila sigue
+  siendo la última que se fusionó, una acción del usuario se escribe directo, sin bajar antes
+  (`Sync.syncMine` / `pushNow`). La condición `mergedRoot === root` no es opcional: con un
+  dataset recién leído del disco (datos borrados, otra pestaña) subiría una versión vacía.
+- **Un aviso de Live nunca se descarta.** La web ignoraba los que llegaban con otro sync en
+  curso y el cambio aparecía hasta 60 s después. Ahora encadena otro sync, y si el aviso
+  trae la fila del perfil activo la fusiona directo (`takeRow` / `Sync.receive`).
+- **Un WebSocket muerto se ve abierto.** Después de dormir la compu o cambiar de red, la web
+  seguía "conectada" varios minutos, sin avisos y sondeando cada 60 s. `Live` reconecta si un
+  latido queda sin respuesta, si el reloj pegó un salto o al volver la red (`online`).
+- **El sello del cronómetro es `max(ahora, anterior + 1)`** (`stampRun`): con el reloj del
+  celu unos segundos atrasado, parar enseguida lo que arrancó la compu se perdía.
+- **La notificación se compara con lo guardado, no con "¿cambió algo?"**
+  (`Surfaces.refreshIfStale`): si un sync fusionaba el "parar" y la app moría antes de
+  redibujar, todos los siguientes decían "sin cambios" y seguía corriendo hasta abrir la app.
+- **`RunService` no se para desde afuera.** `stopService` antes de que llegue a
+  `startForeground` hace caer la app; por eso se lo llama con `follow()` y decide él. Vive
+  solo mientras corre (en pausa no: puede durar horas y no vale la batería), con un wake lock
+  de 4 h como tope. En Android 12+ arrancarlo en segundo plano solo se permite tras un toque
+  o un push urgente; si el sistema lo niega queda la notificación común.
+- **Latencias medidas (2026-12-29)**, web en Chromium y app en el emulador, contra el
+  servidor real, app cerrada: arrancar en la web → notificación 0,7-1,1 s (push); parar →
+  0,4-0,9 s, también con la pantalla apagada y en Doze; celu → web 0,3-0,5 s; parar sin señal
+  → 0,6 s después de volver la conexión.

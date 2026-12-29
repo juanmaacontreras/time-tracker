@@ -17,17 +17,19 @@ app/src/main/java/com/bitacora/timer/
   Themes.kt         — 5 paletas de color, resuelve @color/indigo y @color/live según el tema del perfil activo.
   Sync.kt           — pull → merge → push-si-hace-falta contra Supabase, por "bucket key". Todo devuelve "¿cambió algo?".
   Merge.kt          — fusión por updatedAt (Merge.list) y detección de "el remoto quedó atrás" (Merge.behind), común a los 3 buckets.
+  RunMerge.kt       — un arranque del cronómetro es UNA sesión aunque lo paren dos dispositivos. Espejo de `settleRuns` en la web.
   AtrilImport.kt    — convierte la bandeja de Atril (USER_KEY::atril) en actividades y sesiones; ver docs/atril.md.
   Surfaces.kt       — refresca notificación + los dos widgets juntos (solo tras un cambio real).
-  SyncWorker.kt     — WorkManager, corre cada ~1 h en background aunque la app esté cerrada (red de seguridad del push).
+  SyncWorker.kt     — WorkManager: cada ~1 h en background, y apenas vuelve la conexión si un sync falló (`soon`).
+  RunService.kt     — servicio en primer plano mientras el cronómetro corre: sostiene la notificación y la conexión de Live.
   TimerWidget.kt / ResumenWidget.kt — widgets de home screen.
   Notifs.kt         — notificación persistente (vista custom, swatch de categoría + cronómetro grande).
   RemoteUi.kt       — kit de la notificación y los widgets (swatch `rv_swatch.xml`, contraste, tamaño
                       real del widget, abrir la app). El Ui.kt de las RemoteViews.
   Devices.kt        — registro de tokens FCM por dispositivo, con el perfil que cada uno tiene activo.
   PushService.kt    — recibe el push silencioso y refresca notificación + widgets.
-  Live.kt           — Supabase Realtime (OkHttp WebSocket) entre onResume y onPause: con la app
-                      en pantalla los cambios llegan en <1 s sin esperar el push. Espejo de `Live` en la web.
+  Live.kt           — Supabase Realtime (OkHttp WebSocket) con la app en pantalla o el cronómetro corriendo:
+                      los cambios llegan en <1 s sin esperar el push. Espejo de `Live` en la web.
   CategoryIcons.kt  — set curado de 10 íconos de categoría (claves compartidas con la web).
   UpdateCard.java   — el cartel de versión nueva, el mismo de todas las apps: lo escribe estilo, no se edita acá.
   Config.kt         — credenciales Supabase + helpers de bucket key por perfil.

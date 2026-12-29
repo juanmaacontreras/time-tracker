@@ -418,6 +418,1073 @@
           }
         }
       }
+    },
+    {
+      "name": "cronómetro: la compu lo paró a los 5 min y el celu, sin enterarse, a los 10: queda la de 5",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "",
+          "start": 0,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000300000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "counts": {
+          "sessions": 2
+        },
+        "sessions": {
+          "pc": {
+            "deleted": false,
+            "end": 1000300000
+          },
+          "cel": {
+            "deleted": true
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
+    },
+    {
+      "name": "cronómetro: lo mismo visto desde la compu",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000300000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "",
+          "start": 0,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000600000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "counts": {
+          "sessions": 2
+        },
+        "sessions": {
+          "pc": {
+            "deleted": false
+          },
+          "cel": {
+            "deleted": true
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
+    },
+    {
+      "name": "cronómetro: ya resuelto, otra pasada no cambia nada",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          },
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600001,
+            "deleted": true
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          },
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600001,
+            "deleted": true
+          }
+        ],
+        "run": {
+          "actId": "",
+          "start": 0,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000600000
+        }
+      },
+      "expect": {
+        "changed": false,
+        "behind": false,
+        "counts": {
+          "sessions": 2
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false,
+          "runChangedAt": 1000600000
+        }
+      }
+    },
+    {
+      "name": "cronómetro: si se borró la sesión que valía, la otra del mismo arranque se va con ella",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000420000,
+            "deleted": true
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000300000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "",
+          "start": 0,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000600000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "sessions": {
+          "pc": {
+            "deleted": true
+          },
+          "cel": {
+            "deleted": true
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
+    },
+    {
+      "name": "cronómetro: pausar en el celu uno que la compu ya paró no lo revive",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "runActId": "a1",
+        "runStart": 1000000000,
+        "runPaused": true,
+        "runPausedAt": 1000600000,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "",
+          "start": 0,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000300000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "counts": {
+          "sessions": 1
+        },
+        "sessions": {
+          "pc": {
+            "deleted": false
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false,
+          "runChangedAt": 1000600001
+        }
+      }
+    },
+    {
+      "name": "cronómetro: la compu lo pausó a los 5 y el celu lo paró a los 10 sin saberlo: 5 min",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "run": {
+          "actId": "a1",
+          "start": 1000000000,
+          "paused": true,
+          "pausedAt": 1000300000,
+          "pausedAccum": 0,
+          "changedAt": 1000300000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "sessions": {
+          "cel": {
+            "deleted": false,
+            "end": 1000300000
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
+    },
+    {
+      "name": "cronómetro: la compu lo pausó y lo siguió (3 min de pausa) y el celu lo paró sin saberlo: se descuentan",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "run": {
+          "actId": "a1",
+          "start": 1000000000,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 180000,
+          "changedAt": 1000480000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "sessions": {
+          "cel": {
+            "end": 1000420000
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
+    },
+    {
+      "name": "cronómetro: lo paró sabiendo de la pausa: no se toca",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000420000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "run": {
+          "actId": "a1",
+          "start": 1000000000,
+          "paused": true,
+          "pausedAt": 1000300000,
+          "pausedAccum": 0,
+          "changedAt": 1000300000
+        }
+      },
+      "expect": {
+        "changed": false,
+        "behind": true,
+        "sessions": {
+          "cel": {
+            "end": 1000420000,
+            "updatedAt": 1000600000
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
+    },
+    {
+      "name": "cronómetro: los dos lo pausaron: vale la primera pausa",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "runActId": "a1",
+        "runStart": 1000000000,
+        "runPaused": true,
+        "runPausedAt": 1000600000,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "run": {
+          "actId": "a1",
+          "start": 1000000000,
+          "paused": true,
+          "pausedAt": 1000300000,
+          "pausedAccum": 0,
+          "changedAt": 1000300000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "run": {
+          "runActId": "a1",
+          "runPaused": true,
+          "runPausedAt": 1000300000,
+          "runChangedAt": 1000600001
+        }
+      }
+    },
+    {
+      "name": "cronómetro: parar desde una notificación vieja no corta lo que arrancó después en la compu",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "a2",
+          "start": 1000360000,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000360000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "sessions": {
+          "pc": {
+            "deleted": false
+          },
+          "cel": {
+            "deleted": true
+          }
+        },
+        "run": {
+          "runActId": "a2",
+          "runStart": 1000360000,
+          "runPaused": false,
+          "runChangedAt": 1000600001
+        }
+      }
+    },
+    {
+      "name": "cronómetro: pausar desde una notificación vieja, tampoco",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "runActId": "a1",
+        "runStart": 1000000000,
+        "runPaused": true,
+        "runPausedAt": 1000600000,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "pc",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "a2",
+          "start": 1000360000,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000360000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "counts": {
+          "sessions": 1
+        },
+        "run": {
+          "runActId": "a2",
+          "runStart": 1000360000,
+          "runPaused": false,
+          "runChangedAt": 1000600001
+        }
+      }
+    },
+    {
+      "name": "cronómetro: borrar la actividad que corre la corta, aunque sus sesiones viejas tengan el mismo sello",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 1000600000,
+            "deleted": true
+          }
+        ],
+        "sessions": [
+          {
+            "id": "v",
+            "actId": "a2",
+            "start": 999460000,
+            "end": 999520000,
+            "updatedAt": 1000600000,
+            "deleted": true
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "v",
+            "actId": "a2",
+            "start": 999460000,
+            "end": 999520000,
+            "updatedAt": 999520000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "a2",
+          "start": 1000000000,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000000000
+        }
+      },
+      "expect": {
+        "changed": false,
+        "behind": true,
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
+    },
+    {
+      "name": "cronómetro: arrancar otra cosa sin saber que algo corría lo corta ahí y guarda ese rato",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "runActId": "a2",
+        "runStart": 1000600000,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [],
+        "run": {
+          "actId": "a1",
+          "start": 1000000000,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000000000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "counts": {
+          "sessions": 1
+        },
+        "sessions": {
+          "run-a1-1000000000": {
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        },
+        "run": {
+          "runActId": "a2",
+          "runStart": 1000600000,
+          "runChangedAt": 1000600000
+        }
+      }
+    },
+    {
+      "name": "cronómetro: una sesión de Atril que empieza en el mismo instante no cuenta como otra",
+      "local": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "cel",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000600000,
+            "updatedAt": 1000600000,
+            "deleted": false
+          }
+        ],
+        "runActId": "",
+        "runStart": 0,
+        "runPaused": false,
+        "runPausedAt": 0,
+        "runPausedAccum": 0,
+        "runChangedAt": 1000600000
+      },
+      "remote": {
+        "activities": [
+          {
+            "id": "a1",
+            "name": "Libro",
+            "updatedAt": 10
+          },
+          {
+            "id": "a2",
+            "name": "Edge AI",
+            "updatedAt": 10
+          }
+        ],
+        "sessions": [
+          {
+            "id": "atril-x",
+            "actId": "a1",
+            "start": 1000000000,
+            "end": 1000300000,
+            "updatedAt": 1000300000,
+            "deleted": false
+          }
+        ],
+        "run": {
+          "actId": "",
+          "start": 0,
+          "paused": false,
+          "pausedAt": 0,
+          "pausedAccum": 0,
+          "changedAt": 1000600000
+        }
+      },
+      "expect": {
+        "changed": true,
+        "behind": true,
+        "sessions": {
+          "cel": {
+            "deleted": false
+          },
+          "atril-x": {
+            "deleted": false
+          }
+        },
+        "run": {
+          "runActId": "",
+          "runStart": 0,
+          "runPaused": false
+        }
+      }
     }
   ],
   "stats": [

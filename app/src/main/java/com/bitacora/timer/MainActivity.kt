@@ -177,7 +177,7 @@ class MainActivity : AppCompatActivity() {
         // menos de 1 s, sin esperar el push. Cambiar de perfil vuelve a pasar por acá y
         // Live se resuscribe a los buckets del perfil nuevo. La bandeja de Atril también:
         // lo recién leído aparece solo, sin esperar al próximo ciclo.
-        Live.start(listOf(Config.INDEX_KEY, Config.bucketKey(Store.currentProfileId(this)), Config.ATRIL_KEY)) { doSync() }
+        Live.start(Live.SCREEN, Store.currentProfileId(this)) { row -> inBackground { Sync.receive(applicationContext, row) } }
         registerPushToken()
         UpdateCard.check(this, UpdateCard.Look.SYSTEM)
     }
@@ -225,7 +225,8 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
         handler.removeCallbacks(ticker)
         handler.removeCallbacks(syncLoop)
-        Live.stop()  // en segundo plano el aviso vuelve a llegar solo por push
+        // En segundo plano el aviso llega solo por push, salvo con algo corriendo (RunService).
+        Live.stop(Live.SCREEN)
     }
 
     internal fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -275,18 +276,22 @@ class MainActivity : AppCompatActivity() {
     // Solo redibuja si el sync trajo cambios reales: render() reconstruye la lista, la
     // notificación y los dos widgets, y refrescar el widget reaplica setChronometer sobre
     // un cronómetro en vivo (el "flash del número gigante").
-    internal fun doSync() {
+    internal fun doSync() = inBackground { Sync.syncNow(applicationContext) }
+
+    // Después de tocar el cronómetro: el camino corto (ver Sync.syncMine).
+    internal fun sendMine() = inBackground { Sync.syncMine(applicationContext) }
+
+    private fun inBackground(work: () -> Boolean) {
         if (!Config.syncEnabled()) return
-        Thread {
-            if (Sync.syncNow(applicationContext)) runOnUiThread { onRemoteChange() }
-        }.start()
+        Thread { if (work()) runOnUiThread { onRemoteChange() } }.start()
     }
 
     // Llegó algo nuevo de otro dispositivo. Si fue el borrado del perfil en el que está
     // parado este, se pasa al Principal: seguir usándolo dejaría escribiendo en un bucket
     // que ya no figura en ningún lado.
     private fun onRemoteChange() {
-        if (isFinishing || isDestroyed) return
+        // La app se cerró mientras se sincronizaba: ya está guardado, falta la notificación.
+        if (isFinishing || isDestroyed) { Surfaces.refresh(applicationContext); return }
         if (!leaveDeletedProfile()) render()
     }
 

@@ -4,6 +4,10 @@
 
 ## Pendiente / sin confirmar
 
+- **La tablet (Samsung), sin probar con la app cerrada** — el usuario lo dejó para más adelante
+  (2026-12-29). Le falta la v91 o más nueva, abrirla una vez, y agregar Bitácora a Ajustes →
+  Batería → Límites de uso en segundo plano → Aplicaciones que nunca se suspenden. Después,
+  leer sus `pushes` (ver "Un push urgente que no muestra nada" en `docs/gotchas.md`).
 - **Tokens FCM muertos que quedaron de antes**: la Edge Function ahora los da de baja
   sola, pero si aparecieran entradas viejas huérfanas en `USER_KEY::devices` (de
   instalaciones que ya no existen y nunca se vuelven a abrir) nadie las borra. Con

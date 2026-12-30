@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -28,7 +29,7 @@ class InicioProvider : ContentProvider() {
         val ctx = context ?: return null
         if (!fromInicio(ctx)) throw SecurityException("solo para Inicio")
         val action = when (method) {
-            "state" -> return Bundle().apply { putString("state", Store.forInicio(ctx).toString()) }
+            "state" -> { catchUp(ctx); return Bundle().apply { putString("state", Store.forInicio(ctx).toString()) } }
             "start" -> TimerWidget.ACTION_START
             "pause" -> TimerWidget.ACTION_PAUSE
             "stop" -> TimerWidget.ACTION_STOP
@@ -42,6 +43,22 @@ class InicioProvider : ContentProvider() {
             putParcelable("touch", PendingIntent.getBroadcast(ctx, 300, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         }
+    }
+
+    /**
+     * Mirar el inicio también pone al día. El push depende de una conexión de Google que puede
+     * quedar muerta sin que el teléfono lo note hasta que la revisa, cada 5 o 6 minutos (visto
+     * el 2026-12-30: ver docs/gotchas.md). Se contesta ya con lo guardado y, si la bajada trae
+     * algo, Surfaces.refresh le avisa a Inicio. Leer no dispara ningún push.
+     */
+    private fun catchUp(ctx: Context) {
+        val now = SystemClock.elapsedRealtime()
+        synchronized(InicioProvider) {
+            if (caughtUpAt != 0L && now - caughtUpAt < FRESH_MS) return
+            caughtUpAt = now
+        }
+        val app = ctx.applicationContext
+        Thread { Surfaces.refreshIfStale(app, Sync.syncProfile(app, TIMEOUT_MS) {}) }.start()
     }
 
     private fun fromInicio(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 28 && callingPackage == INICIO &&
@@ -59,6 +76,9 @@ class InicioProvider : ContentProvider() {
         const val INICIO = "com.inicio.app"
         const val KEY = "7027921c60efc169eac7673c8196bf547a54456377b95f84784c34bd39c8f782"
         const val CHANGED = "com.inicio.app.CHANGED"
+        private const val FRESH_MS = 10_000L
+        private const val TIMEOUT_MS = 7000
+        private var caughtUpAt = 0L
 
         /** Avisa que cambió algo, no qué: el que lo escucha tiene que venir a preguntar, y solo se le contesta a Inicio. */
         fun changed(ctx: Context) =

@@ -136,6 +136,15 @@
   12): `late` = ms desde que Google lo aceptó, `shown` y `synced` = ms desde que llegó, `high` y
   `wasHigh` = prioridad con que llegó y con que salió, `free` = sin ahorro de batería,
   `limited` = segundo plano restringido, `bucket` = App Standby (10 activa … 45 restringida).
+- **El push puede no llegar aunque todo ande: la conexión de Google queda muerta sin aviso (2026-12-30).**
+  Arrancó en la PC a las 13:26 y en el celu no apareció hasta las 13:30:54. El servidor mandó
+  bien; el teléfono creía seguir conectado a Google y recién lo notó en su revisión periódica
+  (cada 5 o 6 minutos): ahí reconectó y entraron juntos 5 avisos nuestros, y los de otras apps.
+  No se puede acortar desde la app. Por eso mirar el teléfono también pone al día: Inicio
+  pregunta al volver y `InicioProvider.catchUp` baja la fila. **Cómo verlo:** `adb shell dumpsys
+  activity service com.google.android.gms/.gcm.GcmService` lista cada aviso con su hora
+  (`Received … com.bitacora.timer`) y los cortes (`Close err`). Aparte, los avisos de prioridad
+  normal pasan por la cola común de Android, que Instagram y Threads trababan por minutos.
 - **Redibujar solo si el sync trajo cambios.** Mismo motivo, versión local: `render()`
   reconstruye la lista, la notificación y los dos widgets, y refrescar el widget
   reaplica `setChronometer` sobre un cronómetro en vivo (el "flash del número

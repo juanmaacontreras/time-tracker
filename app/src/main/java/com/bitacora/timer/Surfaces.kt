@@ -4,7 +4,7 @@ import android.content.Context
 import android.provider.Settings
 
 /**
- * Todo lo que muestra el estado fuera de la app: notificación y los dos widgets.
+ * Todo lo que muestra el estado fuera de la app: notificación, los dos widgets e Inicio.
  * Se refresca entero tras cualquier cambio; nunca sin cambio, porque re-aplicar
  * setChronometer sobre un cronómetro en vivo produce el "flash del número gigante".
  */
@@ -20,6 +20,7 @@ object Surfaces {
         Notifs.update(ctx)
         TimerWidget.refresh(ctx)
         ResumenWidget.refresh(ctx)
+        InicioProvider.changed(ctx)
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DRAWN, sig).apply()
     }
 

@@ -1,0 +1,79 @@
+{
+  "about": "What Bitácora tells Inicio about the timer and lets it touch. The same file is in both repos (here contract/, there tests/fixtures/inicio.json) and both test it.",
+  "authority": "com.bitacora.timer.inicio",
+  "caller": {"package": "com.inicio.app", "sha256": "7027921c60efc169eac7673c8196bf547a54456377b95f84784c34bd39c8f782"},
+  "methods": {
+    "state": "Bundle with the string 'state', as in 'cases'",
+    "start": "argument: the id of an activity. Bundle with the PendingIntent 'touch': times it, ending what was running",
+    "pause": "Bundle with the PendingIntent 'touch': pauses, or goes on if it was paused",
+    "stop": "Bundle with the PendingIntent 'touch': ends and keeps the time"
+  },
+  "changed": {"broadcast": "com.inicio.app.CHANGED", "extra": "from", "value": "com.bitacora.timer.inicio"},
+  "icons": ["book", "school", "work", "flask", "code", "pencil", "fitness", "music", "globe", "folder", ""],
+  "cases": [
+    {
+      "name": "nothing running: the last one used first, then the ones never used",
+      "now": 1798650000000,
+      "today": 1798599600000,
+      "data": {
+        "categories": [{"id": "c1", "name": "Materia", "icon": "school"}, {"id": "c2", "name": "Libro", "icon": "book"}],
+        "activities": [
+          {"id": "a1", "name": "Teoría de Circuitos II", "type": "c1"},
+          {"id": "a2", "name": "El Conde de Montecristo", "type": "c2"},
+          {"id": "a3", "name": "Edge AI", "type": "c1"},
+          {"id": "a4", "name": "Old", "type": "c1", "archived": true},
+          {"id": "a5", "name": "Gone", "type": "c1", "deleted": true},
+          {"id": "a6", "name": "Loose", "type": "nothing"}
+        ],
+        "sessions": [
+          {"id": "s1", "actId": "a2", "start": 1798610000000, "end": 1798614200000},
+          {"id": "s2", "actId": "a3", "start": 1798620000000, "end": 1798622880000},
+          {"id": "s3", "actId": "a1", "start": 1798500000000, "end": 1798503600000},
+          {"id": "s4", "actId": "a4", "start": 1798640000000, "end": 1798643600000}
+        ],
+        "runActId": "", "runStart": 0, "runPaused": false, "runPausedAt": 0, "runPausedAccum": 0
+      },
+      "state": {
+        "activities": [
+          {"id": "a3", "name": "Edge AI", "icon": "school", "today": 2880},
+          {"id": "a2", "name": "El Conde de Montecristo", "icon": "book", "today": 4200},
+          {"id": "a1", "name": "Teoría de Circuitos II", "icon": "school", "today": 0},
+          {"id": "a6", "name": "Loose", "icon": "", "today": 0}
+        ]
+      }
+    },
+    {
+      "name": "one running",
+      "now": 1798650000000,
+      "today": 1798599600000,
+      "data": {
+        "categories": [{"id": "c1", "name": "Materia", "icon": "school"}],
+        "activities": [{"id": "a1", "name": "Teoría de Circuitos II", "type": "c1"}, {"id": "a3", "name": "Edge AI", "type": "c1"}],
+        "sessions": [],
+        "runActId": "a3", "runStart": 1798647000000, "runPaused": false, "runPausedAt": 0, "runPausedAccum": 480000
+      },
+      "state": {
+        "running": {"id": "a3", "elapsed": 2520000, "paused": false},
+        "activities": [
+          {"id": "a3", "name": "Edge AI", "icon": "school", "today": 2520},
+          {"id": "a1", "name": "Teoría de Circuitos II", "icon": "school", "today": 0}
+        ]
+      }
+    },
+    {
+      "name": "paused",
+      "now": 1798650000000,
+      "today": 1798599600000,
+      "data": {
+        "categories": [{"id": "c1", "name": "Materia", "icon": "school"}],
+        "activities": [{"id": "a3", "name": "Edge AI", "type": "c1"}],
+        "sessions": [],
+        "runActId": "a3", "runStart": 1798647000000, "runPaused": true, "runPausedAt": 1798648000000, "runPausedAccum": 0
+      },
+      "state": {
+        "running": {"id": "a3", "elapsed": 1000000, "paused": true},
+        "activities": [{"id": "a3", "name": "Edge AI", "icon": "school", "today": 1000}]
+      }
+    }
+  ]
+}

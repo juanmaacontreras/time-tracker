@@ -3,7 +3,7 @@
   "authority": "com.bitacora.timer.inicio",
   "caller": {"package": "com.inicio.app", "sha256": "7027921c60efc169eac7673c8196bf547a54456377b95f84784c34bd39c8f782"},
   "methods": {
-    "state": "Bundle with the string 'state', as in 'cases'",
+    "state": "Bundle with the string 'state', as in 'cases': what the phone has now. Being asked also makes it catch up with its server, and 'changed' is sent if that brought something",
     "start": "argument: the id of an activity. Bundle with the PendingIntent 'touch': times it, ending what was running",
     "pause": "Bundle with the PendingIntent 'touch': pauses, or goes on if it was paused",
     "stop": "Bundle with the PendingIntent 'touch': ends and keeps the time"

@@ -38,6 +38,13 @@ class TimerWidget : AppWidgetProvider() {
                 val actId = intent.getStringExtra("actId") ?: return
                 applyThenSync(context) { Store.toggle(context, actId) }
             }
+            // De Inicio, que elige en una lista: si justo ya corría, sigue. No la para, como TOGGLE.
+            ACTION_START -> {
+                val actId = intent.getStringExtra("actId") ?: return
+                if (Store.runningActId(context) != actId || Store.runningPaused(context)) applyThenSync(context) {
+                    if (Store.runningActId(context) == actId) Store.resume(context) else Store.toggle(context, actId)
+                }
+            }
             ACTION_STOP -> applyThenSync(context) { Store.stop(context) }
             ACTION_PAUSE -> applyThenSync(context) {
                 if (Store.runningPaused(context)) Store.resume(context) else Store.pause(context)
@@ -73,6 +80,7 @@ class TimerWidget : AppWidgetProvider() {
 
     companion object {
         const val ACTION_TOGGLE = "com.bitacora.timer.TOGGLE"
+        const val ACTION_START = "com.bitacora.timer.START"
         const val ACTION_STOP = "com.bitacora.timer.STOP"
         const val ACTION_PAUSE = "com.bitacora.timer.PAUSE"
         const val ACTION_REFRESH = "com.bitacora.timer.REFRESH"

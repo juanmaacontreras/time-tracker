@@ -22,6 +22,8 @@ app/src/main/java/com/bitacora/timer/
   Surfaces.kt       — refresca notificación + los dos widgets juntos (solo tras un cambio real).
   SyncWorker.kt     — WorkManager: cada ~1 h en background, y apenas vuelve la conexión si un sync falló (`soon`).
   RunService.kt     — servicio en primer plano mientras el cronómetro corre: sostiene la notificación y la conexión de Live.
+  InicioProvider.kt — el cronómetro para Inicio, la pantalla de inicio propia (~/projects/inicio): contrato en
+                      tests/fixtures/inicio.json, copia de su contract/bitacora.json.
   TimerWidget.kt / ResumenWidget.kt — widgets de home screen.
   Notifs.kt         — notificación persistente (vista custom, swatch de categoría + cronómetro grande).
   RemoteUi.kt       — kit de la notificación y los widgets (swatch `rv_swatch.xml`, contraste, tamaño

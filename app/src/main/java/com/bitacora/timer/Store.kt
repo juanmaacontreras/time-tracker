@@ -644,6 +644,10 @@ object Store {
     fun secsFor(ctx: Context, actId: String, from: Long, to: Long = Long.MAX_VALUE): Long =
         (msByActivity(ctx, from, to)[actId] ?: 0L) / 1000
 
+    /** Lo que muestra la pantalla de inicio (InicioProvider). */
+    @Synchronized
+    fun forInicio(ctx: Context): JSONObject = InicioProvider.state(root(ctx), startOfToday(), now())
+
     fun startOfToday(): Long = midnight(Calendar.getInstance())
 
     // Total dentro de la ventana [from, to), en segundos. Si actIds no es null,
